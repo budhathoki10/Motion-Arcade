@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-12-01T13:40:24.972Z",
+  "license": "Original MotionArcade procedural artwork; no external source or attribution required.",
+  "files": [
+    "game-assets/finger-shot/background.webp",
+    "game-assets/air-sketch/background.webp",
+    "game-assets/object-hunt/background.webp",
+    "game-assets/blink-battle/background.webp",
+    "game-assets/air-slice/background.webp",
+    "game-assets/head-runner/background.webp",
+    "game-assets/face-fly/background.webp",
+    "game-assets/air-box/background.webp",
+    "game-assets/pose-rush/background.webp",
+    "game-assets/gesture-battle/background.webp",
+    "game-assets/air-slice/atlas.webp",
+    "game-assets/head-runner/atlas.webp",
+    "game-assets/finger-shot/atlas.webp",
+    "game-assets/face-fly/atlas.webp",
+    "game-assets/air-box/atlas.webp",
+    "game-assets/pose-rush/atlas.webp",
+    "game-assets/gesture-battle/atlas.webp",
+    "game-assets/object-hunt/atlas.webp"
+  ]
+}

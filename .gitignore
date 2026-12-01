@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.ssr/
+test-results/
+test-results-production/
+artifacts/
+playwright-report/
+*.tsbuildinfo
+.env*
+!.env.example
+public/models/*
+!public/models/.gitkeep
+public/wasm/*
+!public/wasm/.gitkeep

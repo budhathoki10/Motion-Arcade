@@ -22,8 +22,8 @@ The purple interface was replaced with a restrained charcoal/lime identity. All 
 | `npm run models:download`     | Five official models downloaded; exact byte lengths and SHA-256 hashes verified against the committed manifest; matching 0.10.32 WASM copied |
 | `npm run typecheck`           | Passed in strict mode                                                                                                                        |
 | `npm run lint`                | Passed                                                                                                                                       |
-| `npm test`                    | 82 tests passed across 12 files                                                                                                              |
-| `npm run test:e2e`            | 32 Chromium tests passed                                                                                                                     |
+| `npm test`                    | 87 tests passed across 13 files                                                                                                              |
+| `npm run test:e2e`            | 37 Chromium tests passed                                                                                                                     |
 | `npm run build`               | Passed; generated static `dist`                                                                                                              |
 | `npm run test:e2e:production` | 2 production browser tests passed, including actual worker inference under the prepared CSP                                                  |
 | `npm run capture:gameplay`    | Ten running game canvases and ten full mobile pages captured; honest WebP thumbnails regenerated                                             |

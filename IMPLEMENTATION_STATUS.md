@@ -1,0 +1,104 @@
+# MotionArcade implementation and verification
+
+## Tracking verification update
+
+Each desktop game now shows a live detection check for its required hand/index finger, face, upper-body joints, hand gesture input, or a supported household object. Calibration and Start require 350 ms of stable tracking. Missing tracking clears verification; samples older than 750 ms disable Start. The click handler rechecks current input and countdown loss pauses before gameplay starts. Stale status labels also clear automatically.
+
+Verification: 87 unit tests and 37 Chromium browser tests passed, including five readiness flows that exercise missing input, detection, loss after calibration, recovery, and stalled inference. Desktop verification screenshots are under `artifacts/readiness-*.png`. The production build passed. These automated checks use synthetic input; physical webcam verification remains a manual check.
+
+> Current desktop revision: see [PIXI_MIGRATION.md](PIXI_MIGRATION.md). Five games now use PixiJS 8.23.0 and all ten require camera input. The alternative-control and Canvas-only descriptions below document the earlier release and are superseded by this revision. Mobile gameplay work is deferred. Earlier size and FPS measurements must not be treated as current PixiJS results.
+
+Verified locally on 2026-12-01. Code and automated verification are complete. No deployment, remote push, account setup, or paid service was performed. Physical webcam and hardware/browser compatibility checks remain a manual release gate.
+
+## Current audit
+
+The purple interface was replaced with a restrained charcoal/lime identity. All ten games now use on-demand WebP scene plates or sprite atlases, shared 2.5D helpers, layered procedural audio, functional quality presets, and actual gameplay captures in the library. Tracking hysteresis, time-based smoothing, median calibration, camera dimensions, wrist timing, loss/reacquisition, reaction timing and resource cleanup were audited and preserved. SEO/AEO includes visible static HTML and route-specific metadata. The full current findings and limitations are recorded in [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+
+## Actual checks
+
+| Command                       | Observed result                                                                                                                              |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm install`                 | Completed after resolving an npm 10 peer-resolution crash by pinning installed compatible versions; the subsequent normal install succeeded  |
+| `npm run models:download`     | Five official models downloaded; exact byte lengths and SHA-256 hashes verified against the committed manifest; matching 0.10.32 WASM copied |
+| `npm run typecheck`           | Passed in strict mode                                                                                                                        |
+| `npm run lint`                | Passed                                                                                                                                       |
+| `npm test`                    | 87 tests passed across 13 files                                                                                                              |
+| `npm run test:e2e`            | 37 Chromium tests passed                                                                                                                     |
+| `npm run build`               | Passed; generated static `dist`                                                                                                              |
+| `npm run test:e2e:production` | 2 production browser tests passed, including actual worker inference under the prepared CSP                                                  |
+| `npm run capture:gameplay`    | Ten running game canvases and ten full mobile pages captured; honest WebP thumbnails regenerated                                             |
+| `npm run measure:performance` | Three flagship fallback runs sampled 175 frames each at the 60 Hz cap in local headless Chromium                                             |
+| `npm run format:check`        | Passed                                                                                                                                       |
+| `npm audit --omit=dev`        | 0 reported vulnerabilities at verification time                                                                                              |
+
+The final checks were rerun after fixing phone pause-overlay overflow, camera cleanup test timing, gesture rearming, pose demonstration elbow controls, lifetime high-score retention, and pausing before missing/stale tracking can advance gameplay. Earlier failed runs are not counted as passes.
+
+## Game-by-game status
+
+Every game has a real implementation, original local artwork, difficulty selection, three-second countdown, pause/resume, restart, finish/exit, score persistence, sound controls, tracking status, graphics presets, and shared cleanup. Browser tests open all ten routes; unit tests exercise each game's actual logic. The production smoke test drives a real face-model camera pipeline using a synthetic image stream.
+
+| Game          | Implemented gameplay and controls                                                                                                                                       | Automated evidence                                                                                                     | Physical webcam |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------- |
+| AirSlice      | Photoreal fruit/bomb atlas, kitchen plate, rotating launches, aligned halves, blade glow, juice/debris; real index tracking and swept collision; pointer/touch fallback | Swept collision and single-award unit tests; browser dragging and finish flow                                          | Not performed   |
+| FaceFly       | Realistic animated eagle and cliff sprites, mountain-valley plate, atmosphere/banking; real jaw-open edges, nod option, gravity and gates                               | Synthetic blendshape edges; flight physics; permission and load-failure recovery                                       | Not performed   |
+| FingerShot    | Metallic ships, asteroid/shield/explosion sprites, nebula/parallax, twin lasers, banking, enemy types and boss; real normalized pinch/hysteresis                        | Cooldown/collision cleanup unit tests; browser play, pause, restart, finish and saved results                          | Not performed   |
+| AirBox        | Photoreal gym, gloves and training pads, impact particles/shake; real visible wrists, body-normalized reach velocity, timed targets and seated range                    | Single-award target and timer logic                                                                                    | Not performed   |
+| PoseRush      | Twelve realistic adult athlete reference sprites in a motion-capture studio; angle/hold scoring remains separate from rendering; seated mode                            | Synthetic angle logic, hold scoring and all 12 demonstration targets                                                   | Not performed   |
+| AirSketch     | Cinematic light studio, smoothed glowing strokes, solid/neon/fire/ink/rainbow brushes, eraser, undo/redo/clear and PNG export                                           | Stroke and geometry unit tests; real PNG browser download and editing controls                                         | Not performed   |
+| GestureBattle | Realistic hand sprites and arena, animated opponent reveal; stable recognition, independent preselected opponent, best of 3/5/endless, history and streaks              | Outcome/scoring and duplicate prevention; relaxed-hand/cooldown regression; browser rounds                             | Not performed   |
+| HeadRunner    | Photoreal vehicles and sunset plate, pseudo-3D projected curved road, depth scaling/fog, steering, traffic, coins, shields and near-miss play                           | Lane/coin logic; mobile controls; real model camera stream, loss/recovery and exit cleanup; production worker/CSP flow | Not performed   |
+| ObjectHunt    | Actual mirrored webcam feed is the playfield, with translucent scan HUD and realistic supported-object references; camera required                                      | Stable-confidence synthetic detections, skip logic, actual model initialization, embedded label verification           | Not performed   |
+| BlinkBattle   | Restrained biometric scanner, cue pulse and reaction visualisation; real calibrated/debounced blink rounds and persistent best                                          | Synthetic blink cooldown and actual reaction-time game logic                                                           | Not performed   |
+
+Pose demonstration input is explicitly labelled and excluded from gameplay achievements and challenges. ObjectHunt has no fake fallback. AirSketch's template comparison is geometric and is not arbitrary-drawing AI recognition.
+
+## Shared systems and product features
+
+| Feature            | Status and actual behavior                                                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home / library     | Complete; original tracking illustration and game artwork, editorial/local-history picks, search and category filters, privacy and browser guidance; no home camera request                                      |
+| Required routes    | Complete: home, games, ten play routes, personal leaderboard, challenges, achievements, profile, settings, instructions, about, privacy and not-found                                                            |
+| Camera manager     | Explicit video-only permission, device selection, cancellation, error messages/retry, disconnect handling, track shutdown on finish/exit, hidden-tab inference suspension                                        |
+| Vision manager     | One model at a time, lazy initialization, pinned same-origin assets, GPU-to-CPU fallback, worker-to-main-thread fallback, adaptive frequency, unique video-frame processing                                      |
+| Tracking           | Mirroring, EMA smoothing, normalized pinch, confidence thresholds, stable gesture holds, debouncing, neutral calibration, head dead zone and rearm, safe pause on lost/stale input                               |
+| Shared game engine | requestAnimationFrame, frame-rate-independent movement, clamped delta time, 960×600 world mapping, texture cache/disposal, perspective/parallax helpers, bounded particles, layered procedural sound and cleanup |
+| Profile            | Validated local display name/avatar, games and playtime totals, personal bests, achievement/challenge links                                                                                                      |
+| Leaderboard        | Explicitly personal and device-local; per-game/per-difficulty lifetime bests, game filters, dates and up to 500 recent results; demonstrations excluded                                                          |
+| Challenges         | Deterministic local-calendar quests, real finished-run metrics, completion/history, streak calculation, date refresh while open                                                                                  |
+| Achievements       | 25 actual-event milestones with progress, persistence and visible notifications; no fabricated player data                                                                                                       |
+| Preferences        | Volume/mute, camera selection and preview, tracking overlay, hand/gesture/head sensitivity, reduced motion, functional Auto/Low/Medium/High quality, contrast, input and FPS                                     |
+| Local data         | Versioned validation, corrupt/unavailable storage recovery, confirmed app-only deletion, reset preferences; no cloud synchronization                                                                             |
+| Sharing            | Browser Web Share with clipboard fallback; score text only. Drawing PNG contains artwork only                                                                                                                    |
+| Responsive UI      | Home screenshots checked at 375, 390, 430, 768, 1280 and 1440 px; mobile navigation and paused game checked; overflow regression fixed                                                                           |
+| Accessibility      | Semantic navigation/forms, visible focus, skip link, labelled controls, native confirmation dialog, reduced motion, touch alternatives. Visual canvas and physical-control limitations are documented            |
+| Privacy/security   | No recordings, frame uploads, facial identification, microphone or analytics. Same-origin models/fonts. Prepared CSP, Permissions Policy, nosniff, referrer and frame headers                                    |
+| SEO/branding       | 21 prerendered routes, per-route metadata and schema, visible FAQs, generated social PNG/icons/manifest, guarded sitemap/robots and canonical configuration. Real production origin still needs configuration    |
+| Build/CI           | Lockfile, exact versions, ignore rules, prerendered static build, clean-route/header configuration and GitHub Actions quality checks. No publishing workflow                                                     |
+| Documentation      | README, this inventory, AGENTS and third-party source/license notes complete                                                                                                                                     |
+
+## Model verification boundaries
+
+- All five downloaded model URLs returned usable binaries and their hashes are pinned in `scripts/model-manifest.json`.
+- The five actual MediaPipe model classes initialized and ran inference in Chromium. The official portrait fixture produced more than 400 face landmarks.
+- Gesture and household-object labels were inspected from the downloaded model metadata.
+- The actual camera/session/adapter path calibrated from a synthetic canvas stream, rejected resume during missing tracking, recovered, paused on loss, and stopped tracks on navigation.
+- The production build performed **worker inference**, verified through its status, with the prepared Content Security Policy and no reported CSP violations or page exceptions in the smoke flow.
+- These checks do not establish physical camera accuracy, hand/pose/object recognition quality across people and environments, or mobile hardware compatibility.
+
+## Measured build output
+
+The final gameplay capture pass launched all ten games and saved real running-game canvases plus full mobile pages. The platform was also inspected through the shared browser at desktop and mobile sizes. `artifacts/gameplay/desktop-contact-sheet.png` provides the ten-game comparison; individual PNGs remain under `artifacts/gameplay`.
+
+The last Vite build produced 290.62 kB of initial JavaScript (94.10 kB gzip), plus lazy route/game chunks. Vision loads separately at 131.13 kB (40.48 kB gzip); its worker bundle is 126.78 kB. Game art totals 4,451,891 bytes, including 251,512 bytes of thumbnails. Five model assets in `dist/models` total 39,567,200 bytes. Complete static output is 67,793,375 bytes (about 64.65 MiB), including matching WASM, models, fonts, prerendered pages and artwork. The homepage does not download models or per-game atlases.
+
+Per-game art: AirBox 828,694 B; AirSketch 3,578 B; AirSlice 674,704 B; BlinkBattle 7,286 B; FaceFly 610,306 B; FingerShot 621,254 B; GestureBattle 323,382 B; HeadRunner 400,858 B; ObjectHunt 246,690 B; PoseRush 482,670 B. The local headless-Chromium Auto-quality sample recorded 60.0 FPS, 16.67 ms average and at most 16.8 ms p95 for AirSlice, FingerShot and HeadRunner over 175 retained frames each, with zero frames over 20 ms. This is a controlled fallback-input measurement, not physical webcam, phone, battery or cross-browser performance evidence.
+
+## Remaining manual release work
+
+1. Run the README's physical webcam checklist for all games, multiple lighting conditions, glasses, camera selection/disconnection, seated controls, normal blinking, head-neutral rearm and pinch calibration.
+2. Validate on real phones/tablets and Safari/Firefox. Current automated browser coverage is Chromium on the local Windows environment. The Linux CI workflow is supplied but has not been executed on a remote runner here.
+3. Confirm camera performance, comfort and accuracy with actual players. Main-thread fallback may reduce responsiveness on slower devices.
+4. Set VITE_SITE_URL to the real HTTPS production origin and rebuild. Canonicals/sitemap remain safely noindex until configured; PNG social assets are already generated.
+5. Deploy yourself when ready. No credentials or paid infrastructure are required for the supplied static setup.
+
+The implementation has no backend, accounts, multiplayer, global competitive leaderboard, cloud backup, music tracks, custom-trained models, or arbitrary-drawing recognition. These are not presented as working features.

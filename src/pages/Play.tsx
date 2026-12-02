@@ -462,6 +462,7 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
   const over = phase === 'over';
   const isSetup = ['idle', 'ready', 'calibrating', 'error', 'loading'].includes(phase);
   const immersive = ['countdown', 'running', 'paused', 'over'].includes(phase);
+  const showLivePreview = ['countdown', 'running'].includes(phase);
   return (
     <div
       ref={shell}
@@ -867,7 +868,10 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
               </>
             )}
           </section>
-          <section className={`camera-panel ${!s.preview ? 'preview-hidden' : ''}`}>
+          <section
+            className={`camera-panel${showLivePreview ? ' camera-live' : ''}${!s.preview ? ' preview-hidden' : ''}`}
+            aria-label={showLivePreview ? 'Live view of you' : 'Camera preview'}
+          >
             <video ref={video} autoPlay playsInline muted aria-label="Local camera preview" />
             <canvas
               ref={previewOverlay}
@@ -876,8 +880,13 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
               hidden={!s.landmarks}
               aria-label="Tracking overlay"
             />
+            {showLivePreview && (
+              <span className="camera-live-badge" aria-hidden="true">
+                You · live
+              </span>
+            )}
             {!session.current && (
-              <span>
+              <span className="camera-placeholder">
                 <Camera size={24} />
                 Camera preview
               </span>

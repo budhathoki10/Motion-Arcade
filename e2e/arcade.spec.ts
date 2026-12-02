@@ -222,6 +222,34 @@ for (const id of gameIds)
     expect(geometry.top).toBeGreaterThanOrEqual(0);
     expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewportHeight);
     expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.viewportWidth);
+    const preview = page.locator('.camera-panel.camera-live');
+    await expect(preview).toBeVisible();
+    await expect(preview.getByText('You · live')).toBeVisible();
+    const previewGeometry = await preview.evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return {
+        width: box.width,
+        height: box.height,
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+        viewportWidth: innerWidth,
+        viewportHeight: innerHeight,
+        headingBottom: document.querySelector('.game-heading')!.getBoundingClientRect().bottom,
+        statusTop: document.querySelector('.game-status')!.getBoundingClientRect().top,
+        toolbarTop: document.querySelector('.in-game-toolbar')!.getBoundingClientRect().top,
+      };
+    });
+    expect(previewGeometry.width).toBeGreaterThanOrEqual(104);
+    expect(previewGeometry.height).toBeGreaterThanOrEqual(78);
+    expect(previewGeometry.left).toBeGreaterThanOrEqual(0);
+    expect(previewGeometry.right).toBeLessThanOrEqual(previewGeometry.viewportWidth);
+    expect(previewGeometry.top).toBeGreaterThanOrEqual(0);
+    expect(previewGeometry.bottom).toBeLessThanOrEqual(previewGeometry.viewportHeight);
+    expect(previewGeometry.top).toBeGreaterThanOrEqual(previewGeometry.headingBottom - 1);
+    expect(previewGeometry.bottom).toBeLessThanOrEqual(previewGeometry.statusTop);
+    expect(previewGeometry.bottom).toBeLessThanOrEqual(previewGeometry.toolbarTop);
     await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible();
     await page.getByRole('button', { name: 'Pause game' }).click();
     await expect(gamePage).toHaveClass(/phase-paused/);
@@ -231,6 +259,24 @@ for (const id of gameIds)
     await expect(gamePage).toHaveClass(/phase-over/);
     await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
   });
+
+test('mobile gameplay keeps the live self-view visible when setup preview is disabled', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/settings');
+  await page.getByLabel('Show camera preview').uncheck();
+  await installSyntheticCamera(page);
+  await page.goto('/play/head-runner');
+
+  await expect(page.locator('.camera-panel')).toHaveClass(/preview-hidden/);
+  await startCamera(page);
+
+  const preview = page.locator('.camera-panel.camera-live');
+  await expect(preview).toBeVisible();
+  await expect(preview).toHaveClass(/preview-hidden/);
+  await expect(preview.getByText('You · live')).toBeVisible();
+});
 
 test('mobile landscape and narrow immersive play keep sketch tools and toolbar clear of overlaps', async ({
   page,

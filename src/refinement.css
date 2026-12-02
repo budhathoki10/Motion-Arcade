@@ -798,8 +798,7 @@
     background: #101211;
   }
   .game-page-immersive .back-link,
-  .game-page-immersive .game-heading > div:first-child,
-  .game-page-immersive .controls-panel {
+  .game-page-immersive .game-heading > div:first-child {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -808,6 +807,62 @@
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
+  }
+  .game-page-immersive .controls-panel {
+    position: static;
+    width: auto;
+    height: auto;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+  .game-page-immersive .controls-panel > :not(.camera-panel) {
+    display: none;
+  }
+  .game-page-immersive .camera-panel:not(.camera-live) {
+    display: none;
+  }
+  .game-page-immersive .camera-panel.camera-live {
+    position: fixed;
+    z-index: 8;
+    top: calc(max(10px, env(safe-area-inset-top)) + 62px);
+    right: max(10px, env(safe-area-inset-right));
+    width: clamp(104px, 29vw, 132px);
+    height: auto;
+    margin: 0;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border: 2px solid rgb(213 243 107 / 88%);
+    border-radius: 10px;
+    background: #101411;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 42%);
+    opacity: 1;
+    pointer-events: none;
+  }
+  .game-page-immersive .camera-panel.camera-live video,
+  .game-page-immersive .camera-panel.camera-live canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .game-page-immersive .camera-live-badge {
+    position: absolute;
+    z-index: 2;
+    top: 6px;
+    left: 6px;
+    display: block;
+    padding: 3px 6px;
+    border-radius: 999px;
+    background: rgb(9 12 10 / 82%);
+    color: #e9f8b8;
+    font:
+      700 0.58rem/1 'Space Grotesk',
+      sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
   .game-page-immersive .game-heading {
     position: absolute;
@@ -982,6 +1037,12 @@
 }
 
 @media (max-width: 800px) and (orientation: landscape) and (max-height: 500px) {
+  .game-page-immersive .camera-panel.camera-live {
+    top: calc(max(6px, env(safe-area-inset-top)) + 54px);
+    right: max(6px, env(safe-area-inset-right));
+    width: clamp(92px, 17vw, 116px);
+    border-radius: 8px;
+  }
   .game-page-immersive .game-heading {
     top: max(6px, env(safe-area-inset-top));
     left: max(6px, env(safe-area-inset-left));

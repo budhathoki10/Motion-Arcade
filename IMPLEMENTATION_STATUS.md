@@ -1,5 +1,13 @@
 # Kinecade implementation and verification
 
+## Mobile live camera preview update (2026-12-02)
+
+Active mobile play now keeps the existing local camera stream visible as a compact `YOU · LIVE` picture-in-picture panel below the score bar. The panel uses the same video and tracking-overlay elements as setup, stays inside safe-area insets, and does not start a second camera or inference session. It remains visible during countdown and gameplay even when the optional setup preview is disabled, then clears with the existing camera lifecycle. Landscape phones use a smaller panel. Desktop preview preferences and layout are unchanged.
+
+The ten mobile game flows now assert that the live self-view is visible, at least 104 by 78 CSS pixels in portrait, inside the viewport, and clear of the heading, tracking strip and action toolbar. A separate regression covers the disabled setup-preview preference, and the existing narrow and landscape overlap checks remain active. Browser layout was inspected at 375 by 667 with a synthetic local camera frame; the visual preview is not a physical-webcam test.
+
+Verification after this update: `npm run typecheck` passed; `npm run lint` passed; `npm run format:check` passed; `npm test` passed (14 files, 119 unit tests); `npm run build` succeeded (21 prerendered routes); and `npm run test:e2e` passed all 54 Chromium tests. Real phone camera framing, iOS Safari, Android browser chrome and physical tracking ergonomics remain manual checks.
+
 ## Mobile responsive & immersive play update (2026-12-02)
 
 Updated mobile and small-tablet gameplay (`max-width: 800px` and landscape `max-height: 500px`) in `src/pages/Play.tsx` and `src/refinement.css`:

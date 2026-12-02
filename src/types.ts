@@ -58,6 +58,7 @@ export type GameSnapshot = {
 export type GameOptions = {
   difficulty: Difficulty;
   mode: string;
+  durationSeconds: number;
   lowMovement: boolean;
   reducedMotion: boolean;
   quality: GraphicsQuality;

@@ -23,7 +23,7 @@ export default class FingerShot extends BaseGame {
   shield = 0;
   invulnerable = 0;
   update(dt: number, input: Input) {
-    if (!this.tick(dt, 120)) return;
+    if (!this.tick(dt)) return;
     this.targetX = clamp(input.point.x * W, 35, W - 35);
     this.targetY = clamp(input.point.y * H, H * 0.45, H - 30);
     this.x += (this.targetX - this.x) * Math.min(1, dt * 14);
@@ -74,7 +74,7 @@ export default class FingerShot extends BaseGame {
         e.hp = 0;
         if (this.shield) this.shield--;
         else if (this.invulnerable <= 0) {
-          this.hurt();
+          this.penalize(10, 'enemiesMissed');
           this.invulnerable = 0.5;
         }
       }

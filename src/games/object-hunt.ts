@@ -21,7 +21,7 @@ export default class ObjectHunt extends BaseGame {
     this.stable.reset();
   }
   update(dt: number, input: Input) {
-    if (!this.tick(dt, 120)) return;
+    if (!this.tick(dt)) return;
     this.remaining -= dt;
     if (this.skip) {
       this.skip = false;
@@ -35,7 +35,8 @@ export default class ObjectHunt extends BaseGame {
       this.snapshot.message = `Found ${this.target}!`;
       this.next();
     } else if (this.remaining <= 0) {
-      this.hurt();
+      this.penalize(10, 'missedObjects');
+      this.snapshot.message = `Time up for ${this.target} · 10 point penalty`;
       this.next();
     }
     this.snapshot.target = this.target;

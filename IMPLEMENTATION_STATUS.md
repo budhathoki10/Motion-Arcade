@@ -1,5 +1,21 @@
 # Kinecade implementation and verification
 
+## Mobile responsive & immersive play update (2026-12-02)
+
+Updated mobile and small-tablet gameplay (`max-width: 800px` and landscape `max-height: 500px`) in `src/pages/Play.tsx` and `src/refinement.css`:
+
+- Active play (`countdown`, `running`, `paused`, `over`) switches to a full-viewport `.game-page-immersive` layout with an undistorted `1.6` (16:10) canvas, safe-area inset padding, overlaid score/mute/fullscreen HUD, and bottom action controls (`Pause game`, `End run`, and `Skip object` for ObjectHunt).
+- Fixed `air-sketch` landscape canvas clearance and `.sketch-tools` placement so the drawing toolbar never overlaps the heading, canvas, status bar, or action buttons; overlaid `gesture-battle` confidence progress without disturbing the centered canvas grid; hid empty `.game-message` pills; scaled countdown typography on narrow screens; and used `justify-content: safe center` on full-screen pause/result overlays so short landscape screens do not clip scrolled content.
+- Split the mobile immersive E2E suite in `e2e/arcade.spec.ts` per game and added layout/overlap checks across `320x568`, `375x667`, `414x896`, `667x375`, and `768x500` viewports, plus `320x568` zero-overflow checks across all ten public routes.
+
+Verification after this update: `npm run typecheck` passed; `npm run lint` passed; `npm run format:check` passed; `npm test` passed (14 files, 119 unit tests); `npm run build` succeeded (21 prerendered routes); and `npm run test:e2e` passed all 53 Chromium E2E tests (with deterministic synthetic camera tracking for gameplay tests and pinned MediaPipe fixture inference). Physical mobile hardware, Safari/Firefox, and real webcam ergonomics remain manual checks.
+
+## Forgiving timed-session update (2026-12-02)
+
+All ten games now receive one persisted, user-selected session duration from 15 to 600 seconds. The play HUD shows remaining time. Negative gameplay events deduct points without ending the session, and scores never fall below zero: missed fruit and bombs in AirSlice, escaped enemies in FingerShot, expired targets in AirBox, cliff or boundary contacts in FaceFly, collisions in HeadRunner, pose timeouts in PoseRush, lost GestureBattle rounds, ObjectHunt timeouts and missed BlinkBattle cues. FaceFly uses a continuous control signal: an open mouth (or held nod control) makes the eagle rise and a closed mouth makes it descend. PoseRush cycles its pose set, BlinkBattle continues reaction cues, and GestureBattle starts another match until the shared timer ends. AirSketch has no enemy or failure collision; its challenge result remains the measured drawing-match score.
+
+Verification after this update: strict TypeScript passed; ESLint passed; Prettier check passed; 119 unit tests across 14 files passed; 38 Chromium development E2E tests passed; eight production E2E tests passed; the 21-route SEO gate passed; and the production build succeeded. The automated suite covers selected-duration persistence, the common timeout for all ten games, non-fatal score penalties, continuous FaceFly mouth state, tracking readiness, lifecycle cleanup, real pinned model initialization, worker execution and responsive accessibility scans. Camera gameplay tests use deterministic synthetic tracking and fixtures. Physical webcam feel and recognition accuracy still require manual verification.
+
 ## SEO/AEO/GEO verification update (2026-12-02)
 
 Implemented a shared, explicit indexing policy, stable schema graphs, reviewed-date sitemap, separate search/training crawler rules, visible breadcrumbs and game guides, accurate requirements/privacy content, per-game social images, responsive WebP, hydration with deferred local progress restoration, ownership-token configuration and optional local Web Vitals events. See the five `SEO-*.md` reports for the current findings and release actions. No deployment or remote publish occurred.

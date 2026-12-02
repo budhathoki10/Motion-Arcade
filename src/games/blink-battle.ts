@@ -13,13 +13,9 @@ export default class BlinkBattle extends BaseGame {
     this.cue = false;
     this.wait = 1.5 + this.o.random() * 2.5;
     this.round++;
-    if (this.round >= 10) {
-      this.snapshot.message = 'Round complete. Rest your eyes before another game.';
-      this.end();
-    }
   }
   update(dt: number, input: Input) {
-    if (!this.tick(dt, 60)) return;
+    if (!this.tick(dt)) return;
     this.wait -= dt;
     let justStarted = false;
     if (this.wait <= 0 && !this.cue) {
@@ -42,15 +38,16 @@ export default class BlinkBattle extends BaseGame {
       this.snapshot.message = `${Math.round(reaction * 1000)} ms`;
       this.next();
     } else if (this.cue && this.snapshot.elapsed - this.cueTime > 2) {
-      this.snapshot.message = 'Missed cue. Blink normally while waiting.';
+      this.penalize(10, 'missedCues');
+      this.snapshot.message = 'Missed cue · 10 point penalty. Blink normally while waiting.';
       this.next();
     }
     this.snapshot.target = this.cue ? 'BLINK NOW' : 'Blink naturally · wait for green';
-    this.snapshot.progress = this.round / 10;
+    this.snapshot.progress = this.snapshot.elapsed / this.o.durationSeconds;
   }
   render(ctx: CanvasRenderingContext2D) {
     this.background(ctx);
-    text(ctx, `REACTION ${this.round + 1} / 10`, W / 2, 72, 20, '#a8bcc9');
+    text(ctx, `REACTION ${this.round + 1}`, W / 2, 72, 20, '#a8bcc9');
     const pulse = 1 + Math.sin(this.snapshot.elapsed * 3) * 0.035;
     ctx.save();
     ctx.translate(W / 2, 280);

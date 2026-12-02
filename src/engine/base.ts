@@ -54,9 +54,10 @@ export abstract class BaseGame implements ArcadeGame {
   }
   abstract update(dt: number, input: Input): void;
   abstract render(ctx: CanvasRenderingContext2D): void;
-  tick(dt: number, limit = 90) {
+  tick(dt: number) {
     if (this.snapshot.over) return false;
-    this.snapshot.elapsed += dt;
+    const limit = this.o.durationSeconds;
+    this.snapshot.elapsed = Math.min(limit, this.snapshot.elapsed + dt);
     for (const p of this.particles) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
@@ -83,6 +84,12 @@ export abstract class BaseGame implements ArcadeGame {
     this.snapshot.lives--;
     this.o.sound('hurt');
     if (this.snapshot.lives <= 0) this.end();
+  }
+  penalize(points: number, metric: string) {
+    if (this.snapshot.over) return;
+    this.snapshot.score = Math.max(0, this.snapshot.score - Math.max(0, Math.round(points)));
+    this.metric(metric);
+    this.o.sound('hurt');
   }
   end() {
     if (this.snapshot.over) return;

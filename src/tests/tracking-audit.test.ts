@@ -93,7 +93,9 @@ describe('tracking audit regressions', () => {
     const a = new TrackingAdapter('face-fly');
     a.adapt(face(), 0);
     a.adapt(face(0.8), 0.1);
-    expect(a.adapt(face(0.8), 0.17).action).toBe(true);
+    const opened = a.adapt(face(0.8), 0.17);
+    expect(opened.action).toBe(true);
+    expect(opened.down).toBe(true);
     a.adapt(
       {
         kind: 'face',
@@ -102,10 +104,14 @@ describe('tracking audit regressions', () => {
       0.2,
     );
     expect(a.adapt(face(0.8), 0.3).action).toBe(false);
-    expect(a.adapt(face(0.8), 0.4).action).toBe(false);
+    const reacquired = a.adapt(face(0.8), 0.4);
+    expect(reacquired.action).toBe(false);
+    expect(reacquired.down).toBe(false);
     a.adapt(face(), 0.5);
     a.adapt(face(0.8), 0.6);
-    expect(a.adapt(face(0.8), 0.67).action).toBe(true);
+    const reopened = a.adapt(face(0.8), 0.67);
+    expect(reopened.action).toBe(true);
+    expect(reopened.down).toBe(true);
   });
   it('calibrates medians rather than a final jittered frame and rejects closed-eye calibration', () => {
     const a = new TrackingAdapter('head-runner');

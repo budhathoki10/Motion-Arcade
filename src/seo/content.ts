@@ -6,15 +6,15 @@ export const gameGuides: Record<
 > = {
   'air-slice': {
     summary: 'AirSlice is a free fruit-slicing webcam game controlled by your index fingertip.',
-    goal: 'Sweep your fingertip through airborne fruit, chain slices for combos, and avoid metallic bombs. Three missed fruits end the run.',
+    goal: 'Sweep your fingertip through airborne fruit and slice as many as possible during your chosen session. Missed fruit and metallic bombs reduce your score but do not end play.',
     tips: 'Keep your index finger visible against an uncluttered background. Make short, smooth sweeps across the fruit rather than moving your whole arm quickly.',
     related: 'finger-shot',
   },
   'face-fly': {
     summary:
       'FaceFly is a free bird-flight webcam game controlled by opening your mouth or nodding your head.',
-    goal: 'Open and close your mouth to flap, then time the next flap to pass between the cliffs. Select head-nod control before enabling the camera if you prefer it.',
-    tips: 'Keep your full face in view, calibrate while relaxed, and use small movements. Return to neutral between flaps so the next action can register.',
+    goal: 'Keep your mouth open to make the eagle rise and close it to descend through the cliffs. Select head-nod control before enabling the camera if you prefer it.',
+    tips: 'Keep your full face in view and calibrate while relaxed. Cliff and boundary contacts cost points but do not end the timed session.',
     related: 'head-runner',
   },
   'finger-shot': {

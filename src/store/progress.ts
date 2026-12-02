@@ -11,6 +11,7 @@ export type Settings = {
   handSensitivity: number;
   gestureSensitivity: number;
   headSensitivity: number;
+  sessionSeconds: number;
   reducedMotion: boolean;
   quality: QualityPreference;
   contrast: boolean;
@@ -26,6 +27,7 @@ export const defaults: Settings = {
   handSensitivity: 1,
   gestureSensitivity: 1,
   headSensitivity: 1,
+  sessionSeconds: 60,
   reducedMotion: false,
   quality: 'auto',
   contrast: false,
@@ -86,11 +88,16 @@ export function validate(raw: unknown): Progress {
       'handSensitivity',
       'gestureSensitivity',
       'headSensitivity',
+      'sessionSeconds',
     ] as const) {
       const v = raw.settings[key];
-      if (number(v, 2))
+      if (number(v, key === 'sessionSeconds' ? 600 : 2))
         base.settings[key] =
-          key === 'volume' ? Math.min(1, v as number) : Math.max(0.5, v as number);
+          key === 'volume'
+            ? Math.min(1, v as number)
+            : key === 'sessionSeconds'
+              ? Math.round(Math.max(15, v as number))
+              : Math.max(0.5, v as number);
     }
     if (typeof raw.settings.cameraId === 'string')
       base.settings.cameraId = raw.settings.cameraId.slice(0, 256);

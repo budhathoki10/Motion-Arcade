@@ -140,7 +140,7 @@ export default class AirSketch extends BaseGame {
     }
   }
   update(dt: number, input: Input) {
-    if (!this.tick(dt, this.o.mode === 'challenge' ? 60 : 3600)) {
+    if (!this.tick(dt)) {
       if (this.o.mode === 'challenge' && !this.submitted) this.command('submit');
       return;
     }

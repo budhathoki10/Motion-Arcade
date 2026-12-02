@@ -780,6 +780,247 @@
     font-size: 0.32rem;
   }
 }
+
+/* Keep active camera play focused and undistorted on phones and small tablets. */
+@media (max-width: 800px) {
+  body:has(.game-page-immersive) {
+    overflow: hidden;
+  }
+  .game-page-immersive {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    width: 100%;
+    height: 100dvh;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    overflow: hidden;
+    background: #101211;
+  }
+  .game-page-immersive .back-link,
+  .game-page-immersive .game-heading > div:first-child,
+  .game-page-immersive .controls-panel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .game-page-immersive .game-heading {
+    position: absolute;
+    z-index: 5;
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 8px;
+    border-bottom: 0;
+    flex-wrap: nowrap;
+    gap: 12px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, rgb(10 13 11 / 92%), rgb(10 13 11 / 45%));
+    pointer-events: none;
+  }
+  .game-page-immersive .score-display {
+    margin: 0;
+    gap: 18px;
+    pointer-events: auto;
+  }
+  .game-page-immersive .score-display b {
+    margin-top: 1px;
+  }
+  .game-page-immersive .game-actions {
+    margin-left: auto;
+    pointer-events: auto;
+  }
+  .game-page-immersive .play-layout,
+  .game-page-immersive .play-main {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  .game-page-immersive .play-layout {
+    display: block;
+  }
+  .game-page-immersive .play-main {
+    position: relative;
+    display: grid;
+    place-items: center;
+  }
+  .game-page-immersive .canvas-wrap,
+  .game-page-immersive .canvas-wrap.with-overlay {
+    width: min(100%, calc((100dvh - 20px) * 1.6));
+    min-height: 0;
+    max-height: calc(100dvh - 20px);
+    aspect-ratio: 1.6;
+    margin: auto;
+  }
+  .game-page-immersive .canvas-wrap > canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .game-page-immersive .game-status {
+    position: absolute;
+    z-index: 5;
+    left: 8px;
+    right: 8px;
+    bottom: calc(58px + env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: rgb(10 13 11 / 78%);
+    pointer-events: none;
+  }
+  .game-page-immersive .in-game-toolbar {
+    position: absolute;
+    z-index: 6;
+    left: 8px;
+    right: 8px;
+    bottom: env(safe-area-inset-bottom);
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+  }
+  .game-page-immersive .in-game-toolbar .button {
+    flex: 1 1 auto;
+    max-width: 180px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+  .game-page-immersive .gesture-confidence {
+    position: absolute;
+    z-index: 5;
+    top: calc(64px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: min(240px, calc(100% - 24px));
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgb(10 13 11 / 78%);
+    text-align: center;
+    pointer-events: none;
+  }
+  .game-page-immersive .game-message {
+    position: absolute;
+    z-index: 5;
+    left: 18%;
+    right: 18%;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    min-height: 0;
+    margin: 0;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: rgb(10 13 11 / 68%);
+    text-align: center;
+    pointer-events: none;
+  }
+  .game-page-immersive .game-message:empty {
+    display: none;
+  }
+  .game-page-immersive.phase-paused .game-status,
+  .game-page-immersive.phase-over .game-status,
+  .game-page-immersive.phase-countdown .game-status,
+  .game-page-immersive.phase-paused .game-message,
+  .game-page-immersive.phase-over .game-message,
+  .game-page-immersive.phase-countdown .game-message {
+    display: none;
+  }
+  .game-page-immersive .countdown span {
+    font-size: clamp(3.2rem, 13vw, 6.25rem);
+  }
+  .game-page-immersive .game-overlay {
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+    justify-content: safe center;
+  }
+  .game-page-immersive .result-overlay,
+  .game-page-immersive.phase-paused .game-overlay {
+    position: fixed;
+    z-index: 20;
+    inset: 0;
+    padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+      max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    border-radius: 0;
+  }
+  .game-page-immersive.game-page-sketch.phase-running .canvas-wrap {
+    align-self: start;
+    margin-top: 68px;
+  }
+  .game-page-immersive.game-page-sketch .sketch-tools {
+    position: absolute;
+    z-index: 7;
+    left: 8px;
+    right: 8px;
+    bottom: calc(104px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin: 0;
+    padding: 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background: rgb(16 18 17 / 94%);
+  }
+  .game-page-immersive.game-page-sketch .sketch-tools > * {
+    flex: 0 0 auto;
+  }
+  .game-page-immersive.game-page-sketch .sketch-tools label {
+    min-width: 108px;
+  }
+}
+
+@media (max-width: 800px) and (orientation: landscape) and (max-height: 500px) {
+  .game-page-immersive .game-heading {
+    top: max(6px, env(safe-area-inset-top));
+    left: max(6px, env(safe-area-inset-left));
+    right: max(6px, env(safe-area-inset-right));
+    padding: 4px 8px;
+    border-bottom: 0;
+  }
+  .game-page-immersive .score-display b {
+    font-size: 1.35rem;
+    margin-top: 0;
+  }
+  .game-page-immersive .game-status {
+    left: 6px;
+    right: auto;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    max-width: 40%;
+  }
+  .game-page-immersive .in-game-toolbar {
+    left: auto;
+    right: max(6px, env(safe-area-inset-right));
+    bottom: max(6px, env(safe-area-inset-bottom));
+    width: min(56%, 360px);
+    flex-wrap: nowrap;
+  }
+  .game-page-immersive .game-message {
+    display: none;
+  }
+  .game-page-immersive.game-page-sketch.phase-running .canvas-wrap {
+    margin-top: 52px;
+    width: min(100%, calc((100dvh - 224px) * 1.6));
+    max-height: calc(100dvh - 224px);
+  }
+  .game-page-immersive.game-page-sketch .sketch-tools {
+    left: max(6px, env(safe-area-inset-left));
+    right: max(6px, env(safe-area-inset-right));
+    bottom: calc(56px + env(safe-area-inset-bottom));
+    padding: 6px 8px;
+  }
+}
 .tracking-verification {
   display: flex;
   align-items: center;

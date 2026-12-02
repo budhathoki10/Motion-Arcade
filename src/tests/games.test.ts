@@ -16,6 +16,7 @@ import BlinkBattle from '../games/blink-battle';
 const options: GameOptions = {
   difficulty: 'normal',
   mode: 'standard',
+  durationSeconds: 60,
   lowMovement: false,
   reducedMotion: true,
   quality: 'low',
@@ -49,6 +50,16 @@ describe('ten playable modules', () => {
       expect(game.snapshot.elapsed).toBeGreaterThan(0);
       expect(game.snapshot.over).toBe(false);
     });
+  it('uses the selected duration as the end condition for every game', async () => {
+    for (const definition of games) {
+      const game = await createGame(definition.id, { ...options, durationSeconds: 15 });
+      for (let frame = 0; frame < 301 && !game.snapshot.over; frame++)
+        game.update(0.05, neutralInput());
+      expect(game.snapshot.elapsed, definition.name).toBe(15);
+      expect(game.snapshot.over, definition.name).toBe(true);
+      game.dispose?.();
+    }
+  });
   it('slices by swept segment and removes fruit after one award', () => {
     const g = new AirSlice(options),
       i = neutralInput();
@@ -63,16 +74,27 @@ describe('ten playable modules', () => {
     expect(g.snapshot.score).toBe(10);
     expect(g.fruits).toHaveLength(0);
   });
-  it('a flap changes velocity and boundary collisions end flight', () => {
+  it('records missed fruit without ending the timed AirSlice session', () => {
+    const g = new AirSlice(options);
+    g.spawn = 100;
+    g.snapshot.score = 25;
+    g.fruits = [{ x: 400, y: 700, vx: 0, vy: 0, r: 25, bomb: false, color: 'red' }];
+    g.update(0.01, neutralInput());
+    expect(g.snapshot.metrics.missedFruits).toBe(1);
+    expect(g.snapshot.score).toBe(20);
+    expect(g.snapshot.over).toBe(false);
+  });
+  it('uses continuous mouth state for lift and keeps contacts non-fatal', () => {
     const g = new FaceFly(options),
       i = neutralInput();
-    i.action = true;
-    g.update(0.016, i);
+    i.down = true;
+    for (let frame = 0; frame < 10; frame++) g.update(0.016, i);
     expect(g.vy).toBeLessThan(0);
     g.y = -50;
-    i.action = false;
+    i.down = false;
     g.update(0.016, i);
-    expect(g.snapshot.over).toBe(true);
+    expect(g.snapshot.over).toBe(false);
+    expect(g.snapshot.metrics.boundaryContacts).toBe(1);
   });
   it('shoots with cooldown and clears dead or offscreen projectiles', () => {
     const g = new FingerShot(options),
@@ -88,6 +110,16 @@ describe('ten playable modules', () => {
     expect(g.snapshot.metrics.enemies).toBe(1);
     expect(g.enemies).toHaveLength(0);
   });
+  it('counts escaped enemies as a non-fatal FingerShot penalty', () => {
+    const g = new FingerShot(options);
+    g.spawn = 100;
+    g.snapshot.score = 25;
+    g.enemies = [{ x: 100, y: 640, hp: 1, boss: false }];
+    g.update(0.01, neutralInput());
+    expect(g.snapshot.metrics.enemiesMissed).toBe(1);
+    expect(g.snapshot.score).toBe(15);
+    expect(g.snapshot.over).toBe(false);
+  });
   it('targets score once per reach and the 60-second box timer ends', () => {
     const g = new AirBox(options),
       i = neutralInput();
@@ -101,6 +133,16 @@ describe('ten playable modules', () => {
     g.snapshot.elapsed = 60;
     g.update(0.016, i);
     expect(g.snapshot.over).toBe(true);
+  });
+  it('deducts points for an expired AirBox target without ending the session', () => {
+    const g = new AirBox(options);
+    g.spawn = 100;
+    g.snapshot.score = 20;
+    g.targets = [{ x: 100, y: 100, ttl: 0.001, gold: false }];
+    g.update(0.01, neutralInput());
+    expect(g.snapshot.score).toBe(15);
+    expect(g.snapshot.metrics.missedTargets).toBe(1);
+    expect(g.snapshot.over).toBe(false);
   });
   it('holds safe poses and supplies 12 targets', () => {
     const g = new PoseRush({ ...options, mode: 'demo' });
@@ -118,7 +160,18 @@ describe('ten playable modules', () => {
       for (let frame = 0; frame < 62; frame++) g.update(0.05, neutralInput());
     }
     expect(g.snapshot.metrics.poses).toBe(12);
-    expect(g.snapshot.over).toBe(true);
+    expect(g.snapshot.over).toBe(false);
+  });
+  it('moves to the next PoseRush pose with a non-fatal timeout penalty', () => {
+    const g = new PoseRush(options);
+    g.snapshot.score = 25;
+    g.prepare = 0;
+    g.attempt = 0.01;
+    g.update(0.02, neutralInput());
+    expect(g.index).toBe(1);
+    expect(g.snapshot.score).toBe(15);
+    expect(g.snapshot.metrics.missedPoses).toBe(1);
+    expect(g.snapshot.over).toBe(false);
   });
   it('draws separate strokes, supports undo/redo/eraser, and scores geometry', () => {
     const g = new AirSketch(options),
@@ -153,7 +206,17 @@ describe('ten playable modules', () => {
     g.update(3, i);
     g.command('choose', 'Paper');
     g.update(0.01, i);
-    expect(g.snapshot.over).toBe(true);
+    expect(g.snapshot.over).toBe(false);
+    expect(g.snapshot.metrics.matchesWon).toBe(1);
+  });
+  it('deducts points for a lost GestureBattle round without ending the session', () => {
+    const g = new GestureBattle({ ...options, random: () => 0 });
+    g.snapshot.score = 20;
+    g.command('choose', 'Scissors');
+    g.update(0.01, neutralInput());
+    expect(g.snapshot.score).toBe(10);
+    expect(g.snapshot.metrics.roundsLost).toBe(1);
+    expect(g.snapshot.over).toBe(false);
   });
   it('runner generates a reachable safe lane and collects coins only there', () => {
     const g = new HeadRunner(options);
@@ -190,6 +253,17 @@ describe('ten playable modules', () => {
     g.update(0.1, neutralInput());
     expect(g.target).not.toBe(old);
   });
+  it('deducts points for an ObjectHunt timeout and continues with another target', () => {
+    const g = new ObjectHunt(options);
+    const old = g.target;
+    g.snapshot.score = 20;
+    g.remaining = 0;
+    g.update(0.01, neutralInput());
+    expect(g.snapshot.score).toBe(10);
+    expect(g.snapshot.metrics.missedObjects).toBe(1);
+    expect(g.target).not.toBe(old);
+    expect(g.snapshot.over).toBe(false);
+  });
   it('measures reaction time only after a cue, then offers a short round', () => {
     const g = new BlinkBattle(options),
       i = neutralInput();
@@ -205,6 +279,17 @@ describe('ten playable modules', () => {
     expect(g.snapshot.metrics.quick).toBe(1);
     expect(g.best).toBeCloseTo(0.2);
     expect(g.round).toBe(1);
+  });
+  it('deducts points for a missed BlinkBattle cue without ending the session', () => {
+    const g = new BlinkBattle(options);
+    g.snapshot.score = 20;
+    g.cue = true;
+    g.cueTime = 0;
+    g.snapshot.elapsed = 2.1;
+    g.update(0.01, neutralInput());
+    expect(g.snapshot.score).toBe(10);
+    expect(g.snapshot.metrics.missedCues).toBe(1);
+    expect(g.snapshot.over).toBe(false);
   });
   it('measures real reaction events using their capture time and ignores pre-cue events', () => {
     let clock = 10;

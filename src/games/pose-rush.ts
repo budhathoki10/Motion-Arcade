@@ -57,6 +57,7 @@ export default class PoseRush extends BaseGame {
   index = 0;
   held = 0;
   prepare = 2;
+  attempt = 8;
   match = 0;
   demo = [90, 90, 180, 180];
   get target() {
@@ -71,26 +72,38 @@ export default class PoseRush extends BaseGame {
     if (index >= 0) this.demo[index] = Number(value);
   }
   update(dt: number, input: Input) {
-    if (!this.tick(dt, 90)) return;
-    this.snapshot.target = this.target.name;
+    if (!this.tick(dt)) return;
+    let timedOut = false;
     this.prepare -= dt;
     const angles = this.o.mode === 'demo' ? this.demo : input.pose ? poseAngles(input.pose) : null;
     this.match = angles ? poseSimilarity(angles, this.target.arms) : 0;
     const threshold = this.o.difficulty === 'easy' ? 0.7 : this.o.difficulty === 'hard' ? 0.9 : 0.8;
     if (this.prepare <= 0) {
+      this.attempt -= dt;
       this.held = this.match >= threshold ? this.held + dt : 0;
       if (this.held >= 1) {
         this.add(this.match * 100, 'poses');
         this.index++;
         this.prepare = 2;
+        this.attempt = 8;
         this.held = 0;
         this.burst({ x: 700, y: 300 }, '#4ade80');
-        if (this.index >= 12) this.end();
+      } else if (this.attempt <= 0) {
+        this.penalize(10, 'missedPoses');
+        this.index++;
+        this.prepare = 2;
+        this.attempt = 8;
+        this.held = 0;
+        timedOut = true;
       }
     }
+    this.snapshot.target = this.target.name;
     this.snapshot.progress = this.match;
-    this.snapshot.message =
-      this.prepare > 0 ? 'Get ready' : `Hold the pose · ${Math.round(this.match * 100)}% match`;
+    this.snapshot.message = timedOut
+      ? 'Pose timeout · 10 point penalty'
+      : this.prepare > 0
+        ? 'Get ready'
+        : `Hold the pose · ${Math.round(this.match * 100)}% match`;
   }
   render(ctx: CanvasRenderingContext2D) {
     this.background(ctx);

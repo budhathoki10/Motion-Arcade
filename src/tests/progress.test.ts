@@ -10,6 +10,7 @@ import {
   challengeStreak,
   useProgress,
   STORAGE_KEY,
+  restoreProgress,
 } from '../store/progress';
 import type { Result } from '../store/progress';
 const result = (patch: Partial<Result> = {}): Result => ({
@@ -24,6 +25,18 @@ const result = (patch: Partial<Result> = {}): Result => ({
   ...patch,
 });
 describe('validated local progress', () => {
+  it('restores existing progress after the public hydration snapshot', () => {
+    const saved = { ...fresh(), profile: { name: 'Existing player', avatar: 'orbit' } };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    useProgress.setState({ data: fresh() });
+    expect(useProgress.getState().data.profile.name).toBe('Player One');
+    restoreProgress();
+    expect(useProgress.getState().data.profile.name).toBe('Existing player');
+    localStorage.removeItem(STORAGE_KEY);
+  });
+  it('keeps the existing player storage key after the Kinecade rename', () => {
+    expect(STORAGE_KEY).toBe('motionarcade.v1');
+  });
   it('retains lifetime personal bests after the 500-run history rolls over', () => {
     let p = addResult(fresh(), result({ score: 999 }));
     for (let i = 0; i < 501; i++) p = addResult(p, result({ id: String(i), score: 1 }));

@@ -37,7 +37,7 @@ export default function Library() {
       </div>
       <div className="games-grid">
         {shown.map((g) => (
-          <GameCard key={g.id} game={g} index={games.indexOf(g)} />
+          <GameCard key={g.id} game={g} index={games.indexOf(g)} headingLevel={2} />
         ))}
       </div>
       {!shown.length && <p className="empty">No games match. Try another search.</p>}

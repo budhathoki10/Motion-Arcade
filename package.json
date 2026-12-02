@@ -1,8 +1,11 @@
 {
-  "name": "motionarcade",
+  "name": "kinecade",
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "node scripts/generate-game-assets.mjs && node scripts/generate-assets.mjs && tsc -b && vite build && vite build --ssr src/entry-server.tsx --outDir .ssr && node scripts/prerender.mjs",
@@ -16,6 +19,8 @@
     "assets:generate": "node scripts/generate-game-assets.mjs",
     "capture:gameplay": "node scripts/capture-gameplay.mjs",
     "measure:performance": "node scripts/measure-performance.mjs",
+    "seo:check": "node scripts/check-seo.mjs",
+    "seo:lighthouse": "node scripts/measure-seo.mjs",
     "format": "prettier --write src e2e scripts *.json *.ts *.js *.md .github",
     "format:check": "prettier --check src e2e scripts *.json *.ts *.js *.md .github",
     "test:e2e:production": "playwright test --config playwright.production.config.ts"
@@ -29,9 +34,11 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.7",
+    "web-vitals": "6.2.3",
     "zustand": "5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "9.39.5",
     "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.5",
@@ -42,9 +49,11 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "5.2.0",
+    "chrome-launcher": "1.2.2",
     "eslint": "9.39.5",
     "globals": "16.5.0",
     "jsdom": "27.4.0",
+    "lighthouse": "13.6.0",
     "prettier": "3.10.1",
     "sharp": "0.35.6",
     "tailwindcss": "4.3.5",

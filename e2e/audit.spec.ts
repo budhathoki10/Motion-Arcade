@@ -19,11 +19,10 @@ for (const id of fallback)
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(`/play/${id}`);
     await installSyntheticCamera(page);
-    await startCamera(page);
-    await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible({ timeout: 8000 });
+    await startCamera(page, id === 'face-fly');
+    if (id !== 'face-fly') await page.getByRole('button', { name: 'Pause game' }).click();
     if (['air-slice', 'face-fly', 'finger-shot', 'air-box', 'head-runner'].includes(id))
       await expect(page.locator('.canvas-wrap canvas')).toHaveAttribute('data-renderer', 'pixijs');
-    await page.getByRole('button', { name: 'Pause game' }).click();
     const before = await page.getByTestId('score').textContent();
     await page.waitForTimeout(250);
     expect(await page.getByTestId('score').textContent()).toBe(before);
@@ -87,14 +86,14 @@ test('fullscreen failure and clipboard share fallback have useful feedback', asy
 });
 test('FAQ answers and JSON-LD match; private routes stay noindex', async ({ page }) => {
   await page.goto('/how-it-works');
-  await page.getByText('Does MotionArcade upload camera video?', { exact: true }).click();
+  await page.getByText('Does Kinecade upload camera video?', { exact: true }).click();
   await expect(
     page.getByText('No. MediaPipe processes camera frames locally in your browser.', {
       exact: false,
     }),
   ).toBeVisible();
-  const schema = await page.locator('script[data-motion-schema]').allTextContents();
-  expect(schema.join('')).toContain('FAQPage');
+  // Development has no configured canonical origin, so it omits entity graphs.
+  await expect(page.locator('script[data-motion-schema]')).toHaveCount(0);
   for (const path of ['/settings', '/profile', '/leaderboard']) {
     await page.goto(path);
     await expect(page.locator('meta[name=robots]')).toHaveAttribute('content', 'noindex, follow');

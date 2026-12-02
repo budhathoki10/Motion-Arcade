@@ -529,7 +529,7 @@ progress::-webkit-progress-value {
   font-size: 0.55rem;
   letter-spacing: 0.13em;
 }
-.game-copy h3 {
+.game-copy :is(h2, h3) {
   font-size: 1.3rem;
   margin: 7px 0 5px;
   letter-spacing: -0.03em;
@@ -932,7 +932,7 @@ th {
   color: #dce4b8;
   background: #333f28;
 }
-.achievement h3 {
+.achievement :is(h2, h3) {
   font-size: 1rem;
   margin-bottom: 7px;
 }
@@ -1727,7 +1727,7 @@ th {
   .game-copy {
     padding: 18px 14px;
   }
-  .game-copy h3 {
+  .game-copy :is(h2, h3) {
     font-size: 1.2rem;
   }
   .game-copy p {

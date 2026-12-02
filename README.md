@@ -1,4 +1,4 @@
-# MotionArcade
+# Kinecade
 
 > Current desktop revision: see [PIXI_MIGRATION.md](PIXI_MIGRATION.md). Five games now use PixiJS 8.23.0 and all ten require camera input. The alternative-control and Canvas-only descriptions below document the earlier release and are superseded by this revision. Mobile gameplay work is deferred. Earlier size and FPS measurements must not be treated as current PixiJS results.
 
@@ -6,7 +6,7 @@
 
 ## Run locally
 
-Requires Node 22.12+ and npm. From this directory:
+Requires Node 22.19+ and npm. From this directory:
 
 ```sh
 npm ci
@@ -16,7 +16,7 @@ npm run dev
 
 Open http://127.0.0.1:5173. Models and matching WASM are already downloaded in this workspace. On a fresh checkout the download script is required. It fetches approximately 40 MB of official models and copies the WASM files from the pinned package. Downloads are cached in `public/models`; the generated manifest records byte counts, source URLs, and SHA-256 checksums. These large generated assets are ignored by Git and copied into `dist` during a build.
 
-The home page never asks for camera permission. A game defaults to alternative controls; choose Camera and click Enable camera for real tracking. ObjectHunt requires a camera. Wait for model loading, position yourself, calibrate, then start.
+The home page never asks for camera permission. All games use desktop camera controls. Click Enable camera, wait for model loading and the detection tick, calibrate, then start. Mobile gameplay is not yet verified.
 
 ## Games and controls
 
@@ -113,7 +113,7 @@ Allow video in site permissions; use HTTPS or localhost; close other camera apps
 
 ## Privacy and security
 
-No frame recording, uploads, facial identification, analytics, or backend requests. Inference data is ephemeral; only current normalized inputs and calibration values are retained in memory. LocalStorage stores a validated versioned schema. Delete all local data removes only the MotionArcade key after confirmation. Browser caches and permissions remain under browser control.
+No frame recording, uploads, facial identification, analytics, or backend requests. Inference data is ephemeral; only current normalized inputs and calibration values are retained in memory. LocalStorage stores a validated versioned schema. Delete all local data removes only the Kinecade key after confirmation. Browser caches and permissions remain under browser control.
 
 Runtime assets, models, and fonts use the hosting origin. The download script contacts Google's official storage before build. Your hosting provider may keep normal access logs. CSP permits local scripts, WebAssembly, workers, local fonts, blob media/downloads, and inline presentation styles. Camera permission is restricted to the site's origin; microphone, geolocation and display capture are disabled by the prepared headers. No secrets are needed. The optional public VITE_SITE_URL controls production canonical URLs and indexing.
 
@@ -130,13 +130,15 @@ npm run preview
 
 When you choose to deploy, import the repository into Vercel using `vercel.json`. Use Node 22 and the included build command. It downloads and verifies model assets, builds the client, and prerenders 21 routes into `dist`. Clean URLs serve the generated HTML directly; unknown paths use `404.html` with a real 404 response. Binary assets never use an application fallback. Security/cache headers are supplied. No deployment has been performed here.
 
-Set **VITE_SITE_URL** to your real HTTPS origin in the production environment, for example the full URL of your chosen custom domain, with no subpath. Then rebuild. It is a public URL, not a secret. Leave it empty until the domain is known. Missing origins and Vercel preview/development builds stay **noindex** and receive an empty sitemap. No production host is guessed. Only production builds with a valid configured origin emit indexable canonicals and sitemap URLs. Never put tokens in VITE_ variables.
+Set **VITE_SITE_URL** to your real HTTPS origin in the production environment, for example the full URL of your chosen custom domain, with no subpath. Then rebuild. It is a public URL, not a secret. Leave it empty until the domain is known. Missing origins and Vercel preview/development builds stay **noindex** and receive an empty sitemap. No production host is guessed. Indexing also requires SITE_INDEXING=true. Keep it disabled outside production. Only public search-ownership verification tokens belong in the documented VITE_ token fields; never put credentials in VITE_ variables.
 
-`npm run build` now includes asset generation, strict TypeScript checks, client build, temporary SSR bundle, and static rendering. `.ssr` is build-time-only and is not deployed. Prerendering resolves lazy routes and emits visible markup without inline streaming scripts. React takes over with the existing client router when JavaScript runs. Game interaction still requires JavaScript.
+`npm run build` now includes asset generation, strict TypeScript checks, client build, temporary SSR bundle, and static rendering. `.ssr` is build-time-only and is not deployed. Prerendering resolves lazy routes and emits visible markup without inline streaming scripts. React hydrates the HTML with the existing client router and restores local progress afterward. Game interaction still requires JavaScript.
 
 For another host, serve extensionless routes from matching `.html` files, use the supplied `404.html` for unknown URLs, and copy the security headers. Avoid rewriting missing `/models`, `/wasm`, or `/assets` requests to `index.html`.
 
 ## SEO, AEO and app assets
+
+Current reports: [audit](SEO-AUDIT.md), [implementation](SEO-IMPLEMENTATION.md), [scorecard](SEO-SCORECARD.md), [deployment checklist](SEO-DEPLOYMENT-CHECKLIST.md) and [monitoring](SEO-MONITORING.md). Run `npm run seo:check` after a build and `npm run seo:lighthouse` for local lab reports. The CI workflow tests both disabled indexing and an indexable reserved test origin. Do not deploy that test origin.
 
 Route-specific titles, descriptions, canonical URLs, Open Graph/Twitter tags, PNG social artwork, and truthful structured data live under `src/seo`. The build generates a sitemap from public routes. Profile, settings, personal scores, daily progress and achievements are noindex and excluded from the sitemap. Unknown pages are noindex.
 

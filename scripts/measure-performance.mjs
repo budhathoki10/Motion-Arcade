@@ -2,7 +2,8 @@ import { installSyntheticCamera, startCamera } from '../e2e/synthetic-camera.mjs
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 
-const baseURL = process.env.MOTION_ARCADE_URL || 'http://127.0.0.1:5173';
+const baseURL =
+  process.env.KINECADE_URL || process.env.MOTION_ARCADE_URL || 'http://127.0.0.1:5173';
 const games = ['air-slice', 'finger-shot', 'head-runner'];
 const browser = await chromium.launch({
   headless: true,

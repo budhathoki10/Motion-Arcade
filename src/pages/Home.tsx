@@ -27,8 +27,8 @@ export default function Home() {
             the <span>controller.</span>
           </h1>
           <p>
-            Ten original browser games. Slice with your hands, fly with your face, or find your next
-            high score using local camera tracking.
+            Kinecade is a free desktop webcam arcade. Slice with your hands, fly with your face, or
+            find your next high score using local camera tracking.
           </p>
           <div className="button-row">
             <Link to="/play/air-slice" className="button">
@@ -42,15 +42,15 @@ export default function Home() {
             <ShieldCheck size={16} /> Camera stays private. No account needed.
           </div>
         </div>
-        <Link to="/play/air-slice" className="hero-feature" aria-label="Play featured AirSlice">
+        <Link to="/play/air-slice" className="hero-feature">
           <div className="feature-topline">
             <span>IN THE SPOTLIGHT</span>
             <span>01 / 10</span>
           </div>
-          <GameArt game={games[0]} />
+          <GameArt game={games[0]} priority />
           <div className="feature-caption">
             <div>
-              <span className="eyebrow">HANDS / POINTER / TOUCH</span>
+              <span className="eyebrow">HAND TRACKING / CAMERA REQUIRED</span>
               <h2>AirSlice</h2>
               <p>Follow your fingertip. Find your flow.</p>
             </div>
@@ -158,7 +158,7 @@ export default function Home() {
       </section>
       <p className="compatibility">
         Best on a recent Chrome or Edge desktop browser. Camera games require HTTPS, good lighting,
-        and a capable device. Alternative controls are available for most games.
+        and a capable device. All games use camera controls. Desktop gameplay only.
       </p>
     </>
   );

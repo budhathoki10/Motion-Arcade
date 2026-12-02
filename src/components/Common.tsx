@@ -6,26 +6,34 @@ import { useProgress, personalBest } from '../store/progress';
 import type { GameDefinition } from '../types';
 export function Logo() {
   return (
-    <Link to="/" className="logo" aria-label="MotionArcade home">
+    <Link to="/" className="logo">
       <span className="logo-mark">
         <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-          <path d="M4 25V9l12 12L28 9v16" fill="none" stroke="currentColor" strokeWidth="4" />
-          <circle cx="16" cy="6" r="3" fill="currentColor" />
+          <path d="M8 5v22M26 5 8 18m8-7 11 16" fill="none" stroke="currentColor" strokeWidth="4" />
         </svg>
       </span>
       <span>
-        motion<span className="text-accent">arcade</span>
+        kine<span className="text-accent">cade</span>
         <small>THE CAMERA-CONTROLLED ARCADE</small>
       </span>
     </Link>
   );
 }
-export function GameCard({ game, index = 0 }: { game: GameDefinition; index?: number }) {
+export function GameCard({
+  game,
+  index = 0,
+  headingLevel = 3,
+}: {
+  game: GameDefinition;
+  index?: number;
+  headingLevel?: 2 | 3;
+}) {
   const data = useProgress((s) => s.data);
   const best = personalBest(data.results, game.id, undefined, data.totals);
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <article className="game-card">
-      <Link to={`/play/${game.id}`} aria-label={`Play ${game.name}`}>
+      <Link to={`/play/${game.id}`}>
         <div className="game-cover">
           <span className="game-number">{String(index + 1).padStart(2, '0')}</span>
           <GameArt game={game} />
@@ -35,7 +43,7 @@ export function GameCard({ game, index = 0 }: { game: GameDefinition; index?: nu
         </div>
         <div className="game-copy">
           <span className="eyebrow">{game.category} tracking</span>
-          <h3>{game.name}</h3>
+          <Heading>{game.name}</Heading>
           <p>{game.description}</p>
           <div className="card-bottom">
             <span>Camera required</span>

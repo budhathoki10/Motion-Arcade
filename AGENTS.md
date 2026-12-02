@@ -1,4 +1,4 @@
-# MotionArcade engineering guide
+# Kinecade engineering guide
 
 ## Scope and conventions
 

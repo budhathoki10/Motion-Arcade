@@ -31,6 +31,13 @@ test('homepage, navigation, filters, and all routes load without camera requests
     });
   });
   await page.goto('/');
+  await expect(page).toHaveTitle(/Kinecade/);
+  const headerLogo = page
+    .getByRole('banner')
+    .getByRole('link', { name: /kinecade.*the camera-controlled arcade/i });
+  await expect(headerLogo).toBeVisible();
+  await expect(headerLogo).toContainText('kinecade');
+  await expect(page.locator('body')).not.toContainText(/motionarcade/i);
   await expect(page.getByRole('heading', { name: 'Your body is the controller.' })).toBeVisible();
   await page.getByRole('link', { name: 'Explore Games' }).click();
   await page.getByRole('button', { name: 'Face', exact: true }).click();
@@ -129,7 +136,7 @@ test('drawing can export an actual PNG, undo, redo and clear', async ({ page }) 
   await page.getByRole('button', { name: 'Redo', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Save PNG' }).click();
-  expect((await download).suggestedFilename()).toBe('motionarcade-art.png');
+  expect((await download).suggestedFilename()).toBe('kinecade-art.png');
   await page.getByRole('button', { name: 'Clear', exact: true }).click();
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('motionarcade.v1')!).totals.exports),

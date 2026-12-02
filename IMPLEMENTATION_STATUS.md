@@ -1,4 +1,18 @@
-# MotionArcade implementation and verification
+# Kinecade implementation and verification
+
+## SEO/AEO/GEO verification update (2026-12-02)
+
+Implemented a shared, explicit indexing policy, stable schema graphs, reviewed-date sitemap, separate search/training crawler rules, visible breadcrumbs and game guides, accurate requirements/privacy content, per-game social images, responsive WebP, hydration with deferred local progress restoration, ownership-token configuration and optional local Web Vitals events. See the five `SEO-*.md` reports for the current findings and release actions. No deployment or remote publish occurred.
+
+Final verification passed 111 unit tests and all 37 development browser tests. The FaceFly fixture activates the real Pause button immediately after the running controls appear; its score-freeze, resume and persistence checks remain intact. Camera/model tests run serially to avoid GPU contention. Both indexable-fixture and safe noindex builds passed all eight production tests. No tests were disabled. Production checks cover both indexing states, no-JavaScript HTML, HTTP redirects/404s, hydration, saved settings, model/worker execution under CSP and desktop/mobile axe scans. Final lab Lighthouse measured desktop 100/100/100/100 and mobile 95/100/100/100 (performance/accessibility/best practices/SEO), with CLS 0 for both. These are local, single-navigation results against a reserved-origin fixture; mobile LCP was 2.94 s and no real-user p75 or INP pass is established. Physical webcam accuracy, live search indexing, WAF behavior and manual accessibility checks remain unverified. The final local build is kept safely noindex until the owner supplies a production origin and enables indexing.
+
+## Kinecade rebrand (2026-12-02)
+
+Renamed the interface, accessible logo labels, route metadata, FAQs, score sharing, drawing exports, package, generated app icons, social preview and documentation to Kinecade. The logo now uses a K mark. Existing progress and preferences keep the original `motionarcade.v1` storage key, covered by a regression test. Capture tools accept `KINECADE_URL` and `KINECADE_GAMES` while retaining the previous environment variables as aliases. No GitHub repository rename or deployment was performed.
+
+Desktop and mobile homepage screenshots were inspected at 1280 px and 390 px; 42 route/viewport captures found no horizontal overflow. Screenshots are saved locally under `artifacts/kinecade-home-*.png` and `artifacts/routes`. The homepage copy now correctly describes desktop camera-only gameplay.
+
+Rebrand validation: TypeScript, lint, formatting, 88 unit tests, both production browser tests and the production build passed. The latest full development-browser suite passed 36 of 37 tests. FaceFly's synthetic lifecycle test timed out when the flight ended before the Pause action completed; the branding assertions and all other browser tests passed. This is an outstanding automated test limitation, not physical webcam verification. No failing test was disabled.
 
 ## Tracking verification update
 

@@ -14,7 +14,7 @@ export default class AirBox extends BaseGame {
   hands: Point[] = [];
   impacts: { x: number; y: number; life: number; gold: boolean }[] = [];
   update(dt: number, input: Input) {
-    if (!this.tick(dt, 60)) return;
+    if (!this.tick(dt)) return;
     this.spawn -= dt;
     if (this.spawn <= 0) {
       this.spawn = 1 / progression(this.snapshot.elapsed, this.o.difficulty);
@@ -47,7 +47,7 @@ export default class AirBox extends BaseGame {
         t.ttl = -1;
       } else if (t.ttl <= 0) {
         this.streak = 0;
-        this.metric('missedTargets');
+        this.penalize(5, 'missedTargets');
       }
     }
     this.targets = this.targets.filter((t) => t.ttl > 0);

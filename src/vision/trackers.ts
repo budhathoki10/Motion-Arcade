@@ -142,6 +142,7 @@ export class TrackingAdapter {
       );
       input.action =
         this.game === 'blink-battle' ? eye && time - this.lastBlink > 0.25 : this.nod ? nod : mouth;
+      if (this.game === 'face-fly') input.down = this.nod ? this.nodGate.active : this.mouth.active;
       if (this.game === 'blink-battle' && input.action) this.lastBlink = time;
     } else if (frame.kind === 'pose') {
       const p = frame.result.landmarks[0];

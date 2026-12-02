@@ -65,8 +65,19 @@ for (const id of gameIds)
     await page.goto(`/play/${id}`);
     await expect(page.getByRole('heading', { name: 'Your controls' })).toBeVisible();
     await expect(page.getByLabel('Difficulty')).toBeVisible();
+    await expect(page.getByLabel('Session duration (seconds)')).toHaveValue('60');
     await expect(page.getByRole('button', { name: 'Enable camera' })).toBeVisible();
   });
+test('session duration is user configurable and persists between games', async ({ page }) => {
+  await page.goto('/play/air-slice');
+  const duration = page.getByLabel('Session duration (seconds)');
+  await duration.fill('75');
+  await expect(duration).toHaveValue('75');
+  await page.goto('/play/finger-shot');
+  await expect(page.getByLabel('Session duration (seconds)')).toHaveValue('75');
+  await page.reload();
+  await expect(page.getByLabel('Session duration (seconds)')).toHaveValue('75');
+});
 test('shooting plays, pauses, resumes, ends, saves and restarts', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -179,3 +190,151 @@ test('mobile layouts and navigation work at representative widths', async ({ pag
     true,
   );
 });
+
+for (const id of gameIds)
+  test(`${id} keeps mobile camera play immersive, undistorted and fully actionable`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await installSyntheticCamera(page);
+    await page.goto(`/play/${id}`);
+    await page.getByLabel('Session duration (seconds)').fill('30');
+    await startCamera(page);
+    const gamePage = page.locator('.game-page');
+    await expect(gamePage).toHaveClass(/phase-running/);
+    await expect(gamePage).toHaveClass(/game-page-immersive/);
+    const geometry = await page.locator('.canvas-wrap').evaluate((element) => {
+      const box = element.getBoundingClientRect();
+      return {
+        ratio: box.width / box.height,
+        left: box.left,
+        right: box.right,
+        top: box.top,
+        bottom: box.bottom,
+        viewportWidth: innerWidth,
+        viewportHeight: innerHeight,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
+    });
+    expect(geometry.ratio).toBeCloseTo(1.6, 1);
+    expect(geometry.left).toBeGreaterThanOrEqual(0);
+    expect(geometry.right).toBeLessThanOrEqual(geometry.viewportWidth);
+    expect(geometry.top).toBeGreaterThanOrEqual(0);
+    expect(geometry.bottom).toBeLessThanOrEqual(geometry.viewportHeight);
+    expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.viewportWidth);
+    await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible();
+    await page.getByRole('button', { name: 'Pause game' }).click();
+    await expect(gamePage).toHaveClass(/phase-paused/);
+    await expect(page.getByRole('button', { name: 'Resume game' })).toBeVisible();
+    await page.getByRole('button', { name: 'Resume game' }).click();
+    await page.getByRole('button', { name: 'End run' }).click();
+    await expect(gamePage).toHaveClass(/phase-over/);
+    await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
+  });
+
+test('mobile landscape and narrow immersive play keep sketch tools and toolbar clear of overlaps', async ({
+  page,
+}) => {
+  await installSyntheticCamera(page);
+
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.goto('/play/air-sketch');
+  await startCamera(page);
+  const sketchBoxes = await page.evaluate(() => {
+    const rect = (selector: string) => {
+      const box = document.querySelector(selector)!.getBoundingClientRect();
+      return { top: box.top, bottom: box.bottom, left: box.left, right: box.right };
+    };
+    return {
+      heading: rect('.game-heading'),
+      canvas: rect('.canvas-wrap'),
+      tools: rect('.sketch-tools'),
+      toolbar: rect('.in-game-toolbar'),
+      status: rect('.game-status'),
+      scrollWidth: document.documentElement.scrollWidth,
+      viewportWidth: innerWidth,
+      viewportHeight: innerHeight,
+    };
+  });
+  expect(sketchBoxes.scrollWidth).toBeLessThanOrEqual(sketchBoxes.viewportWidth);
+  expect(sketchBoxes.canvas.top).toBeGreaterThanOrEqual(sketchBoxes.heading.bottom - 1);
+  expect(sketchBoxes.tools.top).toBeGreaterThanOrEqual(sketchBoxes.canvas.bottom - 1);
+  expect(sketchBoxes.toolbar.top).toBeGreaterThanOrEqual(sketchBoxes.tools.bottom - 1);
+  expect(sketchBoxes.status.top).toBeGreaterThanOrEqual(sketchBoxes.tools.bottom - 1);
+  expect(sketchBoxes.toolbar.bottom).toBeLessThanOrEqual(sketchBoxes.viewportHeight);
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/play/object-hunt');
+  await startCamera(page);
+  const huntToolbar = await page.locator('.in-game-toolbar').evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    const buttons = [...element.querySelectorAll('button')].map((button) => {
+      const r = button.getBoundingClientRect();
+      return { left: r.left, right: r.right, height: r.height };
+    });
+    return {
+      left: box.left,
+      right: box.right,
+      bottom: box.bottom,
+      viewportWidth: innerWidth,
+      viewportHeight: innerHeight,
+      buttons,
+    };
+  });
+  expect(huntToolbar.left).toBeGreaterThanOrEqual(0);
+  expect(huntToolbar.right).toBeLessThanOrEqual(huntToolbar.viewportWidth);
+  expect(huntToolbar.bottom).toBeLessThanOrEqual(huntToolbar.viewportHeight);
+  expect(huntToolbar.buttons).toHaveLength(3);
+  for (const button of huntToolbar.buttons) {
+    expect(button.left).toBeGreaterThanOrEqual(0);
+    expect(button.right).toBeLessThanOrEqual(huntToolbar.viewportWidth);
+    expect(button.height).toBeGreaterThanOrEqual(44);
+  }
+
+  await page.setViewportSize({ width: 667, height: 375 });
+  await page.getByRole('button', { name: 'Pause game' }).click();
+  await expect(page.getByRole('button', { name: 'Resume game' })).toBeVisible();
+  await page.getByRole('button', { name: 'Resume game' }).click();
+  await page.getByRole('button', { name: 'End run' }).click();
+  await expect(page.getByRole('button', { name: 'Play again' })).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const path of [
+    '/',
+    '/games',
+    '/leaderboard',
+    '/challenges',
+    '/achievements',
+    '/profile',
+    '/settings',
+    '/how-it-works',
+    '/about',
+    '/privacy',
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('main h1')).toBeVisible();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  }
+});
+
+for (const viewport of [
+  { width: 320, height: 568 },
+  { width: 414, height: 896 },
+  { width: 667, height: 375 },
+  { width: 768, height: 500 },
+])
+  test(`game setup survives ${viewport.width}x${viewport.height} mobile viewport`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    for (const id of gameIds) {
+      await page.goto(`/play/${id}`);
+      await expect(page.getByRole('button', { name: 'Enable camera' })).toBeVisible();
+      await expect(page.getByLabel('Session duration (seconds)')).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+      ).toBe(true);
+    }
+  });

@@ -307,6 +307,7 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
       const instance = await createGame(g.id, {
         difficulty,
         mode,
+        durationSeconds: s.sessionSeconds,
         lowMovement: seated,
         reducedMotion: s.reducedMotion || matchMedia('(prefers-reduced-motion: reduce)').matches,
         quality: initialGraphicsQuality(s.quality),
@@ -460,8 +461,12 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
   const busy = ['running', 'paused', 'countdown', 'loading'].includes(phase);
   const over = phase === 'over';
   const isSetup = ['idle', 'ready', 'calibrating', 'error', 'loading'].includes(phase);
+  const immersive = ['countdown', 'running', 'paused', 'over'].includes(phase);
   return (
-    <div ref={shell} className="game-page">
+    <div
+      ref={shell}
+      className={`game-page phase-${phase}${immersive ? ' game-page-immersive' : ''}${g.id === 'air-sketch' ? ' game-page-sketch' : ''}`}
+    >
       <Link to="/games" className="text-link back-link">
         <ArrowLeft size={17} /> Back to games
       </Link>
@@ -676,7 +681,8 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
                   : 'Alternative controls · camera off'}
             </span>
             <span>
-              {Math.max(0, snapshot.lives)} lives · {Math.floor(snapshot.elapsed)}s
+              {Math.max(0, Math.ceil(s.sessionSeconds - snapshot.elapsed))}s left ·{' '}
+              {Math.floor(snapshot.elapsed)}s played
               {s.debug ? ` · ${fps} FPS` : ''}
             </span>
           </div>
@@ -761,7 +767,7 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
             {message || snapshot.message}
           </p>
           {g.id === 'gesture-battle' && phase === 'running' && inputMode === 'camera' && (
-            <label className="muted small">
+            <label className="muted small gesture-confidence">
               Gesture confidence {Math.round((snapshot.progress || 0) * 100)}%
               <progress max={1} value={snapshot.progress || 0} />
             </label>
@@ -789,6 +795,23 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
                 <option value="normal">Normal</option>
                 <option value="hard">Hard</option>
               </select>
+            </label>
+            <label>
+              Session duration (seconds)
+              <input
+                type="number"
+                min="15"
+                max="600"
+                step="15"
+                value={s.sessionSeconds}
+                disabled={busy}
+                onChange={(e) => {
+                  const value = Number(e.target.value);
+                  if (Number.isFinite(value))
+                    setSettings({ sessionSeconds: Math.round(Math.min(600, Math.max(15, value))) });
+                }}
+              />
+              <span className="muted small">Choose 15 seconds to 10 minutes.</span>
             </label>
             {g.id === 'gesture-battle' && (
               <label>

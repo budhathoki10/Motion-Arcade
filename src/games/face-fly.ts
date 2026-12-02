@@ -9,13 +9,12 @@ export default class FaceFly extends BaseGame {
   vy = 0;
   gates: { x: number; gap: number; passed: boolean }[] = [];
   spawn = 0.8;
+  recovery = 0;
   update(dt: number, input: Input) {
     if (!this.tick(dt)) return;
-    if (input.action) {
-      this.vy = -270;
-      this.o.sound('shoot');
-    }
-    this.vy += 570 * dt;
+    this.recovery -= dt;
+    const targetVelocity = input.down ? -185 : 185;
+    this.vy += (targetVelocity - this.vy) * Math.min(1, dt * 5.5);
     this.y += this.vy * dt;
     this.spawn -= dt;
     const speed = 180 * progression(this.snapshot.elapsed, this.o.difficulty);
@@ -27,11 +26,15 @@ export default class FaceFly extends BaseGame {
     for (const g of this.gates) {
       g.x -= speed * dt;
       if (
+        this.recovery <= 0 &&
         Math.abs(g.x - 220) < 48 &&
         (this.y < g.gap - gap / 2 + 16 || this.y > g.gap + gap / 2 - 16)
       ) {
-        this.end();
-        this.snapshot.message = 'Wings clipped. Try another flight.';
+        this.penalize(10, 'collisions');
+        this.recovery = 0.9;
+        this.y = g.gap;
+        this.vy = 0;
+        this.snapshot.message = 'Cliff contact · keep flying';
       }
       if (g.x < 220 && !g.passed) {
         g.passed = true;
@@ -39,7 +42,12 @@ export default class FaceFly extends BaseGame {
       }
     }
     this.gates = this.gates.filter((g) => g.x > -80);
-    if (this.y < 16 || this.y > H - 16) this.end();
+    if (this.y < 32 || this.y > H - 32) {
+      if (this.recovery <= 0) this.penalize(5, 'boundaryContacts');
+      this.recovery = Math.max(this.recovery, 0.5);
+      this.y = Math.max(32, Math.min(H - 32, this.y));
+      this.vy *= -0.25;
+    }
   }
   render(ctx: CanvasRenderingContext2D) {
     this.background(ctx);
@@ -78,7 +86,7 @@ export default class FaceFly extends BaseGame {
     );
     atmosphere(ctx, '224,235,230', 0.14);
     vignette(ctx, 0.28);
-    text(ctx, 'OPEN  /  FLAP  /  CLOSE  /  REPEAT', W / 2, H - 25, 15, '#eef1e8');
+    text(ctx, 'MOUTH OPEN  /  RISE     MOUTH CLOSED  /  DESCEND', W / 2, H - 25, 15, '#eef1e8');
   }
   renderPixi(frame: PixiFrame) {
     this.pixiBackground(frame);
@@ -103,6 +111,6 @@ export default class FaceFly extends BaseGame {
     });
     frame.rect(0, 0, W, H * 0.32, '#e0ebe6', 0.06, 'front');
     frame.vignette(0.28);
-    frame.label('OPEN  /  FLAP  /  CLOSE  /  REPEAT', W / 2, H - 25, 15, '#eef1e8');
+    frame.label('MOUTH OPEN  /  RISE     MOUTH CLOSED  /  DESCEND', W / 2, H - 25, 15, '#eef1e8');
   }
 }

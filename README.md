@@ -22,10 +22,10 @@ The home page never asks for camera permission. All games use desktop camera con
 
 | Game          | Camera control                                         | Alternative / mechanics                                                                                 |
 | ------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| AirSlice      | Index fingertip blade                                  | Drag pointer or touch; swept slicing, fruit, bombs, combos, gravity, three lives                        |
-| FaceFly       | Mouth-open transition, optional head nod               | Space/click/tap; gravity, gates, collisions, increasing speed                                           |
-| FingerShot    | Index position and normalized thumb-index pinch        | Pointer/arrows and held Space/click; enemies, cooldown, shields, boss every 18 spawns                   |
-| AirBox        | Visible wrists and normalized wrist velocity           | Click/tap targets; gentle reaches, 60-second timer, streaks, seated mode                                |
+| AirSlice      | Index fingertip blade                                  | Timed swept slicing, fruit, bombs, combos and gravity                                                   |
+| FaceFly       | Continuous mouth-open lift, optional held head nod     | Timed lift/descent flight, gates, score penalties and increasing speed                                  |
+| FingerShot    | Index position and normalized thumb-index pinch        | Timed enemy hunt, cooldown, shields and boss every 18 spawns                                            |
+| AirBox        | Visible wrists and normalized wrist velocity           | User-timed target session, gentle reaches, streaks and seated mode                                      |
 | PoseRush      | Upper-body joint angles and one-second hold            | Explicit pose demonstration with shoulder and elbow sliders; 12 targets, seated reduced reach           |
 | AirSketch     | Pinch to draw with index fingertip                     | Mouse/touch; colors, width, eraser, rainbow/neon, undo/redo/clear, PNG export, timed geometric matching |
 | GestureBattle | Closed_Fist, Open_Palm, Victory                        | Rock/Paper/Scissors buttons; best of 3/5 or timed endless, stable gesture hold, release gating, history |

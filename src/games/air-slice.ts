@@ -71,8 +71,10 @@ export default class AirSlice extends BaseGame {
       if (input.down && this.previous && segmentCircle(this.previous, point, f, f.r)) {
         const location = { x: f.x, y: f.y };
         f.y = H + 200;
-        if (f.bomb) this.hurt();
-        else {
+        if (f.bomb) {
+          this.penalize(20, 'bombsHit');
+          this.snapshot.message = 'Bomb hit · 20 point penalty';
+        } else {
           count++;
           this.metric('fruits');
           this.burst(location, f.color);
@@ -88,7 +90,10 @@ export default class AirSlice extends BaseGame {
               life: 1.25,
             });
         }
-      } else if (f.y > H + 90 && !f.bomb) this.hurt();
+      } else if (f.y > H + 90 && !f.bomb) {
+        this.penalize(5, 'missedFruits');
+        this.snapshot.message = 'Missed fruit · 5 point penalty';
+      }
     }
     for (const half of this.halves) {
       half.x += half.vx * dt;

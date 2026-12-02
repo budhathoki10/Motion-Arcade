@@ -7,7 +7,8 @@ export const games: GameDefinition[] = [
     model: 'hand',
     color: '#d5f36b',
     description: 'A fingertip. A blade. A very juicy high score.',
-    instructions: 'Move your index finger through fruit. Avoid bombs. Three misses end your run.',
+    instructions:
+      'Move your index finger through fruit. Slice as many as you can before time runs out. Missed fruit and bombs reduce your score but do not end the session.',
     fallback: 'Drag your mouse or finger across the fruit.',
     symbol: 'slice',
   },
@@ -19,8 +20,8 @@ export const games: GameDefinition[] = [
     color: '#22d3ee',
     description: 'Open your mouth. Spread your wings.',
     instructions:
-      'Open then close your mouth to flap, or select head-nod control. Fly through the gaps.',
-    fallback: 'Press Space, click, or tap to flap.',
+      'Keep your mouth open to rise and close it to descend, or select head-nod control. Contacts reduce your score but do not end the session.',
+    fallback: 'Camera tracking is required for play.',
     symbol: 'fly',
   },
   {
@@ -31,8 +32,8 @@ export const games: GameDefinition[] = [
     color: '#e79d69',
     description: 'Pinch to fire. Defend your corner of the cosmos.',
     instructions:
-      'Move your index finger to steer. Pinch thumb and index to fire. Collect cyan shields.',
-    fallback: 'Move pointer or arrow keys. Hold Space or pointer to shoot.',
+      'Move your index finger to steer. Pinch thumb and index to fire. Defeat as many enemies as possible before time runs out; escaped enemies reduce your score.',
+    fallback: 'Camera tracking is required for play.',
     symbol: 'ship',
   },
   {
@@ -43,8 +44,8 @@ export const games: GameDefinition[] = [
     color: '#fb923c',
     description: 'Reach for the rhythm. Hit every target.',
     instructions:
-      'Make gentle, controlled reaches with either wrist toward targets. Clear your space. Force is unnecessary. Seated mode is available.',
-    fallback: 'Click or tap the targets.',
+      'Make gentle, controlled reaches with either wrist and hit as many targets as possible before time runs out. Missed targets reduce your score but do not end the session. Seated mode is available.',
+    fallback: 'Camera tracking is required for play.',
     symbol: 'box',
   },
   {

@@ -25,7 +25,7 @@ export default class HeadRunner extends BaseGame {
   rowCount = 0;
   steer = 0;
   update(dt: number, input: Input) {
-    if (!this.tick(dt, 120)) return;
+    if (!this.tick(dt)) return;
     if (input.direction) this.lane = Math.max(0, Math.min(2, this.lane + input.direction));
     this.lanePosition += (this.lane - this.lanePosition) * Math.min(1, dt * 9);
     this.steer += (this.lane - this.lanePosition - this.steer) * Math.min(1, dt * 8);
@@ -52,7 +52,7 @@ export default class HeadRunner extends BaseGame {
         r.passed = true;
         if (this.lane !== r.safe) {
           if (this.shield) this.shield--;
-          else this.hurt();
+          else this.penalize(15, 'collisions');
         } else {
           r.taken = true;
           this.add(10, 'coins');
@@ -65,8 +65,10 @@ export default class HeadRunner extends BaseGame {
     }
     this.rows = this.rows.filter((r) => r.y < H + 50);
     this.snapshot.score = Math.max(
-      this.snapshot.score,
-      Math.floor(this.distance) + (this.snapshot.metrics.coins || 0) * 10,
+      0,
+      Math.floor(this.distance) +
+        (this.snapshot.metrics.coins || 0) * 10 -
+        (this.snapshot.metrics.collisions || 0) * 15,
     );
     this.snapshot.message = `${Math.floor(this.distance)} m · Shield ${this.shield}`;
   }

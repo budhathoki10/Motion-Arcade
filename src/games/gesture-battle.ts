@@ -28,7 +28,7 @@ export default class GestureBattle extends BaseGame {
     if (name === 'choose' && hands.includes(value || '')) this.pending = value || '';
   }
   update(dt: number, input: Input) {
-    if (!this.tick(dt, this.o.mode === 'endless' ? 180 : 120)) return;
+    if (!this.tick(dt)) return;
     this.cooldown -= dt;
     if (!gestureMap[input.gesture || '']) this.released = true;
     const value = this.pending || gestureMap[input.gesture || ''] || '';
@@ -56,6 +56,7 @@ export default class GestureBattle extends BaseGame {
       if (result < 0) {
         this.losses++;
         this.streak = 0;
+        this.penalize(10, 'roundsLost');
       }
       this.snapshot.message = `${accepted} vs ${this.opponent} · ${result === 0 ? 'Draw' : result > 0 ? 'You win' : 'Computer wins'}`;
       this.opponent = hands[Math.floor(this.o.random() * 3)];
@@ -63,7 +64,13 @@ export default class GestureBattle extends BaseGame {
       this.released = false;
       this.stable.reset();
       const needed = this.o.mode === 'best5' ? 3 : 2;
-      if (this.o.mode !== 'endless' && (this.wins >= needed || this.losses >= needed)) this.end();
+      if (this.o.mode !== 'endless' && (this.wins >= needed || this.losses >= needed)) {
+        this.metric(this.wins >= needed ? 'matchesWon' : 'matchesLost');
+        this.wins = 0;
+        this.losses = 0;
+        this.streak = 0;
+        this.snapshot.message += ' · new match begins';
+      }
     }
     this.snapshot.target =
       this.cooldown > 0 ? `Next round in ${Math.ceil(this.cooldown)}` : 'Hold your gesture';

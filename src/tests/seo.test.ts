@@ -2,14 +2,19 @@ import { describe, it, expect } from 'vitest';
 import { metadata, publicRoutes, siteOrigin, faqs } from '../seo/metadata';
 describe('search metadata', () => {
   it('provides unique public titles and honest game schema', () => {
-    const pages = publicRoutes.map((p) => metadata(p, 'https://motionarcade.dev', true));
+    const pages = publicRoutes.map((p) => metadata(p, 'https://kinecade.dev', true));
     expect(new Set(pages.map((p) => p.title)).size).toBe(publicRoutes.length);
     for (const p of pages) {
+      expect(p.title).toContain('Kinecade');
+      expect(JSON.stringify(p)).not.toMatch(/motionarcade/i);
       expect(p.robots).toContain('index, follow');
-      expect(p.canonical).toMatch(/^https:\/\/motionarcade.dev\//);
+      expect(p.canonical).toMatch(/^https:\/\/kinecade.dev\//);
     }
-    const game = metadata('/play/air-slice', 'https://motionarcade.dev', true);
-    expect(game.schemas[1]).toMatchObject({ name: 'AirSlice', isAccessibleForFree: true });
+    const game = metadata('/play/air-slice', 'https://kinecade.dev', true);
+    const graph = game.schemas[0]['@graph'] as Record<string, unknown>[];
+    expect(
+      graph.find((node) => node['@id'] === 'https://kinecade.dev/play/air-slice#game'),
+    ).toMatchObject({ name: 'AirSlice', isAccessibleForFree: true });
     expect(JSON.stringify(game.schemas)).not.toMatch(/aggregateRating|reviewCount/);
   });
   it('never indexes local/private or unknown routes', () => {
@@ -21,7 +26,7 @@ describe('search metadata', () => {
       '/achievements',
       '/not-a-page',
     ]) {
-      const p = metadata(path, 'https://motionarcade.dev', true);
+      const p = metadata(path, 'https://kinecade.dev', true);
       expect(p.robots).toBe('noindex, follow');
       expect(p.canonical).toBe('');
       expect(p.schemas).toEqual([]);
@@ -34,10 +39,13 @@ describe('search metadata', () => {
     expect(siteOrigin('https://demo.invalid')).toBe('');
     expect(siteOrigin('https://user:pass@host.com')).toBe('');
     expect(siteOrigin('https://site.com/subpath')).toBe('');
-    expect(siteOrigin('https://motionarcade.dev/')).toBe('https://motionarcade.dev');
+    expect(siteOrigin('https://kinecade.dev/')).toBe('https://kinecade.dev');
   });
   it('uses the same visible answers in FAQ structured data', () => {
-    const faq = metadata('/how-it-works').schemas.find((s) => s['@type'] === 'FAQPage');
+    const graph = metadata('/how-it-works', 'https://kinecade.dev', true).schemas[0][
+      '@graph'
+    ] as Record<string, unknown>[];
+    const faq = graph.find((s) => s['@type'] === 'FAQPage');
     expect((faq?.mainEntity as unknown[]).length).toBe(faqs.length);
     expect(JSON.stringify(faq)).toContain('does not record or upload');
   });

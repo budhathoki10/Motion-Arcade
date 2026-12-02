@@ -215,7 +215,7 @@
   color: #b7c2ab;
   font-size: 0.6rem;
 }
-.game-copy h3 {
+.game-copy :is(h2, h3) {
   font-size: 1.5rem;
   margin: 7px 0 6px;
 }
@@ -623,7 +623,7 @@
   .game-copy {
     padding: 18px 14px;
   }
-  .game-copy h3 {
+  .game-copy :is(h2, h3) {
     font-size: 1.3rem;
   }
   .game-copy p {
@@ -791,4 +791,44 @@
 }
 .tracking-verification.verified {
   color: #d5f36b;
+}
+.breadcrumbs {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-top: 20px;
+}
+.breadcrumbs ol {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+}
+.breadcrumbs li + li::before {
+  content: '/';
+  margin-right: 8px;
+}
+.breadcrumbs a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.game-guide {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+}
+.game-guide a,
+.prose a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose caption {
+  text-align: left;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+@media (max-width: 600px) {
+  .game-cover .game-art {
+    object-fit: cover;
+  }
 }

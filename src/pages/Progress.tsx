@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trophy, Check, Lock, ArrowUpRight } from 'lucide-react';
 import { PageTitle, Empty } from '../components/Common';
@@ -157,7 +157,7 @@ export function Achievements() {
             <article className={`achievement ${unlocked ? 'unlocked' : ''}`} key={a.id}>
               <span className="achievement-icon">{unlocked ? <Check /> : <Lock size={19} />}</span>
               <div>
-                <h3>{a.name}</h3>
+                <h2>{a.name}</h2>
                 <p>{a.description}</p>
                 <progress max={a.goal} value={n} />
                 <small>
@@ -177,6 +177,10 @@ export function Profile() {
   const [name, setName] = useState(data.profile.name),
     [avatar, setAvatar] = useState(data.profile.avatar),
     [saved, setSaved] = useState(false);
+  useEffect(() => {
+    setName(data.profile.name);
+    setAvatar(data.profile.avatar);
+  }, [data.profile.name, data.profile.avatar]);
   return (
     <>
       <PageTitle

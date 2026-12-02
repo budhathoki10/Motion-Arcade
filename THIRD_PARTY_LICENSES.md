@@ -1,6 +1,6 @@
 # Third-party licenses and sources
 
-MotionArcade game graphics, SVG illustrations, gameplay code, and synthesized sound effects were created for this project. No copyrighted game art or music was copied.
+Kinecade game graphics, SVG illustrations, gameplay code, and synthesized sound effects were created for this project. No copyrighted game art or music was copied.
 
 ## Runtime dependencies
 
@@ -44,4 +44,8 @@ ObjectHunt uses a safe subset of the model's embedded COCO-derived `labels.txt`:
 
 ## Test fixture
 
-`e2e/fixtures/portrait.jpg` is Google's public MediaPipe test image from https://storage.googleapis.com/mediapipe-assets/portrait.jpg, used solely to verify real face inference in tests. It is not shown as a MotionArcade player, testimonial, or product asset and is not copied into the production build. Source repository context: https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/tasks/testdata/vision. Retain Google's Apache-2.0 source attribution when redistributing test data and verify the relevant asset terms for any other use.
+`e2e/fixtures/portrait.jpg` is Google's public MediaPipe test image from https://storage.googleapis.com/mediapipe-assets/portrait.jpg, used solely to verify real face inference in tests. It is not shown as a Kinecade player, testimonial, or product asset and is not copied into the production build. Source repository context: https://github.com/google-ai-edge/mediapipe/tree/master/mediapipe/tasks/testdata/vision. Retain Google's Apache-2.0 source attribution when redistributing test data and verify the relevant asset terms for any other use.
+
+# SEO verification and optional performance instrumentation
+
+`@axe-core/playwright` (MPL-2.0), Lighthouse (Apache-2.0) and their development dependencies are used only for local/CI checks, not shipped to players. `web-vitals` (Apache-2.0) is lazy-loaded only when local performance events are enabled. It does not transmit data in this application. Responsive thumbnails and game-specific social images derive from the existing project gameplay captures; their source and usage remain documented in ASSET_LICENSES.md.

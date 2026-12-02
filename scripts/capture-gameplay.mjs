@@ -7,7 +7,8 @@ import sharp from 'sharp';
 const root = process.cwd();
 const output = path.join(root, 'artifacts', 'gameplay');
 const thumbnails = path.join(root, 'public', 'game-assets', 'thumbnails');
-const baseURL = process.env.MOTION_ARCADE_URL || 'http://127.0.0.1:5173';
+const baseURL =
+  process.env.KINECADE_URL || process.env.MOTION_ARCADE_URL || 'http://127.0.0.1:5173';
 const allGames = [
   'air-slice',
   'face-fly',
@@ -20,7 +21,9 @@ const allGames = [
   'object-hunt',
   'blink-battle',
 ];
-const requestedGames = process.env.MOTION_ARCADE_GAMES?.split(',').map((id) => id.trim());
+const requestedGames = (process.env.KINECADE_GAMES ?? process.env.MOTION_ARCADE_GAMES)
+  ?.split(',')
+  .map((id) => id.trim());
 const games = requestedGames?.length
   ? allGames.filter((id) => requestedGames.includes(id))
   : allGames;

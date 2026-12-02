@@ -1,7 +1,7 @@
 {
-  "name": "MotionArcade",
-  "short_name": "MotionArcade",
-  "description": "Ten free browser games with local camera tracking and alternative controls.",
+  "name": "Kinecade",
+  "short_name": "Kinecade",
+  "description": "Ten free desktop browser games controlled by local camera tracking.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

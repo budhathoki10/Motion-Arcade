@@ -1,4 +1,4 @@
-# MotionArcade production-readiness audit
+# Kinecade production-readiness audit
 
 > Current desktop revision: see [PIXI_MIGRATION.md](PIXI_MIGRATION.md). Five games now use PixiJS 8.23.0 and all ten require camera input. The alternative-control and Canvas-only descriptions below document the earlier release and are superseded by this revision. Mobile gameplay work is deferred. Earlier size and FPS measurements must not be treated as current PixiJS results.
 

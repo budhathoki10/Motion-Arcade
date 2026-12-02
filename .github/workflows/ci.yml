@@ -18,7 +18,18 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run build
+      - run: npm run seo:check
       - run: npm run test:e2e:production
+      - name: Verify indexable production metadata using a reserved test origin
+        run: npm run build
+        env:
+          VITE_SITE_URL: https://kinecade.example.org
+          SITE_INDEXING: 'true'
+          VERCEL_ENV: production
+      - run: npm run seo:check
+      - run: npm run test:e2e:production
+      - name: Collect Lighthouse lab reports (not field Core Web Vitals)
+        run: npm run seo:lighthouse
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -27,3 +38,4 @@ jobs:
             playwright-report
             test-results
             test-results-production
+            artifacts/seo

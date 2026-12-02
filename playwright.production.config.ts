@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
   outputDir: 'test-results-production',
-  testMatch: 'production.spec.ts',
+  testMatch: ['production.spec.ts', 'seo-production.spec.ts'],
   workers: 1,
   reporter: 'list',
   use: {

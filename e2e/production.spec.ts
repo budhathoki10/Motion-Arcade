@@ -19,7 +19,7 @@ test('static routes, no-JavaScript content, headers and discovery assets are cor
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       'content',
-      /social\.png$/,
+      /(?:social\.png|\/social\/games\/air-slice\.png)$/,
     );
   }
   const missing = await request.get('/a-page-that-does-not-exist');
@@ -30,8 +30,9 @@ test('static routes, no-JavaScript content, headers and discovery assets are cor
   expect(privacy.headers()['permissions-policy']).toContain('microphone=()');
   const robots = await (await request.get('/robots.txt')).text(),
     sitemap = await (await request.get('/sitemap.xml')).text();
-  const configured = siteOrigin(process.env.VITE_SITE_URL || '');
-  if (!configured) {
+  const build = JSON.parse(await readFile('dist/seo-build.json', 'utf8'));
+  const configured = siteOrigin(build.origin || '');
+  if (!build.indexable) {
     expect(robots).toContain('Disallow: /');
     expect(sitemap).not.toContain('<loc>');
   } else {
@@ -46,7 +47,7 @@ test('static routes, no-JavaScript content, headers and discovery assets are cor
   expect(png.readUInt32BE(20)).toBe(630);
   expect(
     await page.evaluate(() => document.querySelectorAll('script[data-motion-schema]').length),
-  ).toBeGreaterThan(0);
+  ).toBe(configured ? 1 : 0);
   await context.close();
 });
 test('production build supports deep links, real camera models and worker under security headers', async ({

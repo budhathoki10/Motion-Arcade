@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { findGame } from '../data/games';
 import { GameArt } from '../components/Art';
+import { GameGuide } from '../components/GameGuide';
 import { NotFound } from './Info';
 import { useProgress, personalBest } from '../store/progress';
 import { GameLoop } from '../engine/loop';
@@ -418,9 +419,9 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
   };
   const command = (name: string, value?: string) => game.current?.command?.(name, value);
   const share = async () => {
-    const text = `I scored ${snapshot.score} in ${g.name} on MotionArcade!`;
+    const text = `I scored ${snapshot.score} in ${g.name} on Kinecade!`;
     try {
-      if (navigator.share) await navigator.share({ title: 'MotionArcade score', text });
+      if (navigator.share) await navigator.share({ title: 'Kinecade score', text });
       else {
         await navigator.clipboard.writeText(text);
         setMessage('Score copied to clipboard.');
@@ -449,7 +450,7 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
       const url = URL.createObjectURL(blob),
         a = document.createElement('a');
       a.href = url;
-      a.download = 'motionarcade-art.png';
+      a.download = 'kinecade-art.png';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       exported();
@@ -868,6 +869,7 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
           </p>
         </aside>
       </div>
+      <GameGuide game={g} />
     </div>
   );
 }

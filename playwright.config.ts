@@ -1,11 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './e2e',
-  testIgnore: '**/production.spec.ts',
+  testIgnore: ['**/production.spec.ts', '**/seo-production.spec.ts'],
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: 2,
+  // MediaPipe/WebGL tests share the machine's GPU; avoid inference contention.
+  workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: 'http://127.0.0.1:5173',

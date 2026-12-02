@@ -152,7 +152,7 @@ export default function Settings() {
           setConfirm(false);
         }}
       >
-        This clears all MotionArcade progress from this browser. It cannot be undone.
+        This clears all Kinecade progress from this browser. It cannot be undone.
       </Confirm>
     </>
   );

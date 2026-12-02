@@ -1,19 +1,39 @@
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readdir } from 'node:fs/promises';
 await mkdir('public/icons', { recursive: true });
-const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#101211"/><path d="M120 352V176l136 136 136-136v176" fill="none" stroke="#d5f36b" stroke-width="40" stroke-linejoin="miter"/><circle cx="256" cy="124" r="28" fill="#d5f36b"/></svg>`;
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#101211"/><path d="M144 96v320M376 96 144 280m104-80 136 216" fill="none" stroke="#d5f36b" stroke-width="40" stroke-linejoin="miter"/></svg>`;
 await writeFile('public/favicon.svg', mark);
 for (const size of [180, 192, 512])
   await sharp(Buffer.from(mark)).resize(size, size).png().toFile(`public/icons/icon-${size}.png`);
-const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#101211"/><path d="M65 90V45l34 34 34-34v45" fill="none" stroke="#d5f36b" stroke-width="8"/><circle cx="99" cy="26" r="6" fill="#d5f36b"/><text x="160" y="80" fill="#f3f3ed" font-size="36" font-family="sans-serif" font-weight="bold">MOTIONARCADE</text><text x="65" y="270" fill="#f3f3ed" font-size="82" font-family="sans-serif" font-weight="bold">Your body is</text><text x="65" y="365" fill="#f3f3ed" font-size="82" font-family="sans-serif" font-weight="bold">the controller.</text><path d="M65 430H1135" stroke="#46513d"/><text x="65" y="500" fill="#d5f36b" font-size="28" font-family="sans-serif">10 free browser games. Camera, keyboard, mouse and touch.</text><text x="65" y="550" fill="#abb3a8" font-size="24" font-family="sans-serif">Local computer vision. No account. No video uploads.</text><circle cx="970" cy="270" r="105" fill="#d5f36b"/><path d="m910 305 115-115m-75 0h75v75" fill="none" stroke="#1a2116" stroke-width="13"/></svg>`;
+const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#101211"/><path d="M75 24v72M129 24 75 66m24-19 32 49" fill="none" stroke="#d5f36b" stroke-width="8"/><text x="160" y="80" fill="#f3f3ed" font-size="36" font-family="sans-serif" font-weight="bold">KINECADE</text><text x="65" y="270" fill="#f3f3ed" font-size="82" font-family="sans-serif" font-weight="bold">Your body is</text><text x="65" y="365" fill="#f3f3ed" font-size="82" font-family="sans-serif" font-weight="bold">the controller.</text><path d="M65 430H1135" stroke="#46513d"/><text x="65" y="500" fill="#d5f36b" font-size="28" font-family="sans-serif">10 free desktop browser games. Your camera is the controller.</text><text x="65" y="550" fill="#abb3a8" font-size="24" font-family="sans-serif">Local computer vision. No account. No video uploads.</text><circle cx="970" cy="270" r="105" fill="#d5f36b"/><path d="m910 305 115-115m-75 0h75v75" fill="none" stroke="#1a2116" stroke-width="13"/></svg>`;
 await sharp(Buffer.from(social)).png().toFile('public/social.png');
+await mkdir('public/social/games', { recursive: true });
+for (const file of await readdir('public/game-assets/thumbnails')) {
+  if (!file.endsWith('.webp') || file.endsWith('-400.webp')) continue;
+  const id = file.slice(0, -5);
+  const title = id
+    .split('-')
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join('');
+  const source = `public/game-assets/thumbnails/${file}`;
+  await sharp(source)
+    .resize(400, 225)
+    .webp({ quality: 78 })
+    .toFile(`public/game-assets/thumbnails/${id}-400.webp`);
+  const caption = `<svg width="1200" height="630"><rect x="0" y="480" width="1200" height="150" fill="#101211"/><text x="42" y="545" fill="#f3f3ed" font-family="sans-serif" font-size="44" font-weight="bold">${title} | Kinecade</text><text x="42" y="592" fill="#d5f36b" font-family="sans-serif" font-size="26">Free desktop webcam game. Camera processing stays local.</text></svg>`;
+  await sharp(source)
+    .resize(1200, 630, { fit: 'cover' })
+    .composite([{ input: Buffer.from(caption) }])
+    .png()
+    .toFile(`public/social/games/${id}.png`);
+}
 await writeFile(
   'public/site.webmanifest',
   JSON.stringify(
     {
-      name: 'MotionArcade',
-      short_name: 'MotionArcade',
-      description: 'Ten free browser games with local camera tracking and alternative controls.',
+      name: 'Kinecade',
+      short_name: 'Kinecade',
+      description: 'Ten free desktop browser games controlled by local camera tracking.',
       start_url: '/',
       scope: '/',
       display: 'standalone',

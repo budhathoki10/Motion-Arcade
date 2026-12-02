@@ -212,6 +212,7 @@ export function addResult(p: Progress, r: Result): Progress {
     ],
   };
 }
+// Keep the original key so the Kinecade rebrand preserves existing player progress.
 export const STORAGE_KEY = 'motionarcade.v1';
 function read() {
   try {
@@ -241,7 +242,8 @@ export const useProgress = create<Store>((set, get) => {
     set({ data, storageError, notice });
   };
   return {
-    data: read(),
+    // First render must match public prerendered HTML. Restore after hydration.
+    data: fresh(),
     storageError: false,
     notice: '',
     setSettings: (s) =>
@@ -284,6 +286,9 @@ export const useProgress = create<Store>((set, get) => {
     },
   };
 });
+export function restoreProgress() {
+  useProgress.setState({ data: read() });
+}
 export const personalBest = (
   results: Result[],
   game: GameId,

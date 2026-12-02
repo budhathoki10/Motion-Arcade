@@ -222,7 +222,7 @@ for (const [game, source, width, height, removeWhite] of [
 
 const manifest = {
   generatedAt: new Date().toISOString(),
-  license: 'Original MotionArcade procedural artwork; no external source or attribution required.',
+  license: 'Original Kinecade procedural artwork; no external source or attribution required.',
   files: written.map((file) => path.relative(path.resolve('public'), file).replaceAll('\\', '/')),
 };
 await writeFile(path.join(root, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);

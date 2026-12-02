@@ -4,8 +4,9 @@ import { BrowserRouter, Routes, Route, NavLink, Link, useLocation } from 'react-
 import { Menu, X, Settings as SettingsIcon, UserRound, Trophy, ArrowUpRight } from 'lucide-react';
 import { Logo } from './components/Common';
 import { Toast } from './components/Toast';
-import { useProgress } from './store/progress';
+import { useProgress, restoreProgress } from './store/progress';
 import { Metadata } from './seo/PageMetadata';
+import { Breadcrumbs } from './components/Breadcrumbs';
 const Home = lazy(() => import('./pages/Home')),
   Library = lazy(() => import('./pages/Library')),
   Play = lazy(() => import('./pages/Play')),
@@ -41,6 +42,14 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: b
       this.props.children
     );
   }
+}
+function RestoreLocalState() {
+  // Restore only after the route's Suspense boundary has hydrated. Updating the
+  // external store from the parent can interrupt a still-hydrating lazy route.
+  useEffect(() => {
+    restoreProgress();
+  }, []);
+  return null;
 }
 export function Layout() {
   const [menu, setMenu] = useState(false);
@@ -121,6 +130,7 @@ export function Layout() {
         </div>
       </header>
       <main id="main" className="main-container">
+        <Breadcrumbs />
         <Suspense
           fallback={
             <div className="route-loading" role="status">
@@ -137,6 +147,7 @@ export function Layout() {
             </div>
           }
         >
+          <RestoreLocalState />
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/games" element={<Library />} />

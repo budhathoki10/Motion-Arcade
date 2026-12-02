@@ -32,11 +32,29 @@ export async function installSyntheticCamera(page) {
   );
 }
 
-export async function startCamera(page) {
+export async function startCamera(page, pauseImmediately = false) {
   await page.getByRole('button', { name: /Enable camera|Retry camera/ }).click();
   const calibrate = page.getByRole('button', { name: 'Calibrate neutral position' });
   await calibrate.waitFor();
   await calibrate.click();
+  if (pauseImmediately) {
+    // Short flights can finish while browser automation waits for a pointer to
+    // settle. Activate the real Pause button in the first running DOM commit.
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const pause = [...document.querySelectorAll('button')].find((button) =>
+          button.textContent.includes('Pause game'),
+        );
+        if (pause) {
+          observer.disconnect();
+          pause.click();
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+  }
   await page.getByRole('button', { name: 'Start game', exact: true }).click();
-  await page.getByRole('button', { name: 'Pause game' }).waitFor({ timeout: 15000 });
+  await page
+    .getByRole('button', { name: pauseImmediately ? 'Resume game' : 'Pause game' })
+    .waitFor({ timeout: 15000 });
 }

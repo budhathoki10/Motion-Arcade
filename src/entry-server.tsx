@@ -1,8 +1,10 @@
-import { renderToPipeableStream, renderToStaticMarkup } from 'react-dom/server';
+import { renderToPipeableStream, renderToString } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { PassThrough } from 'node:stream';
 import { Layout } from './App';
-export { metadata, siteOrigin, publicRoutes } from './seo/metadata';
+export { metadata, renderHead, siteOrigin, publicRoutes, allRoutes } from './seo/metadata';
+export { robotsText, sitemapXml } from './seo/config';
+export { runtimeSeo as buildSeoConfiguration } from './seo/PageMetadata';
 export function render(url: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const output = new PassThrough();
@@ -18,9 +20,8 @@ export function render(url: string): Promise<string> {
       </MemoryRouter>,
       {
         onAllReady() {
-          // React 19 may stream a fallback plus hidden content even after allReady.
-          // Lazy modules are now resolved; a static second pass needs no inline reveal script.
-          resolve(renderToStaticMarkup(element));
+          // Preserve fulfilled Suspense markers for hydration, without inline reveal scripts.
+          resolve(renderToString(element));
           stream.pipe(output);
         },
         onError: reject,

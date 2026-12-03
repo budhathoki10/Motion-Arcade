@@ -140,3 +140,11 @@ Per-game art: AirBox 828,694 B; AirSketch 3,578 B; AirSlice 674,704 B; BlinkBatt
 5. Deploy yourself when ready. No credentials or paid infrastructure are required for the supplied static setup.
 
 The implementation has no backend, accounts, multiplayer, global competitive leaderboard, cloud backup, music tracks, custom-trained models, or arbitrary-drawing recognition. These are not presented as working features.
+
+## Fast-motion tracking across games (2026-12-03)
+
+- Requested a preferred 60 FPS camera stream without making it mandatory. All ten game sessions can sample fresh frames at a 16 ms minimum interval when inference is fast; expensive inference still backs off and never overlaps or queues old frames.
+- Applied motion-adaptive smoothing to hand/gesture cursors, head movement and both pose wrists. Small movement remains filtered, while fast movement and direction reversals catch up sooner. Object detection benefits from the shared sampling scheduler without invented landmark controls.
+- Brief missing tracking freezes game updates for up to 200 ms from the last tracked sample and recovers automatically. Sustained loss or stale inference still pauses; missing input clears action and stroke history. Air Box now checks swept wrist paths so a quick reach cannot skip an intervening target, and resets those paths on loss.
+- Passed 139 unit tests, typecheck, lint, formatting, production build and SEO checks. Browser suite: 53/55 passed initially; the two failures (restart calibration and mobile Air Box countdown tracking freshness) both passed on an unchanged-source rerun. The initial run overlapped formatting/HMR activity; no retries were hidden. The new brief-loss recovery test passed.
+- Remaining manual verification: compare sudden hand/body movement on physical webcams and slower devices. Synthetic tracking and official model fixtures are not physical-webcam verification. These changes reduce application delay and recovery interruptions; they do not guarantee model detection in blurred or occluded frames. No model assets, confidence thresholds or dependencies changed.

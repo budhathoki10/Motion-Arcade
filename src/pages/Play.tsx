@@ -25,7 +25,7 @@ import { createGame } from '../games/registry';
 import { neutralInput } from '../types';
 import type { ArcadeGame, Difficulty, GameDefinition, GameSnapshot, Input } from '../types';
 import type { VisionSession } from '../vision/session';
-import { TrackingReadiness, trackingRequirement } from '../vision/readiness';
+import { TrackingReadiness, trackingRequirement, trackingState } from '../vision/readiness';
 type Phase =
   | 'idle'
   | 'loading'
@@ -330,12 +330,17 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
         canvas.current!,
         instance,
         () => {
-          if (
-            inputMode === 'camera' &&
-            (!input.current.tracked || performance.now() - lastReceived.current > 750)
-          ) {
-            pause('Tracking lost. Find your frame, then resume.');
-            return null;
+          if (inputMode === 'camera') {
+            const state = trackingState(
+              input.current,
+              performance.now(),
+              lastReceived.current,
+              lastTracked.current,
+            );
+            if (state !== 'ready') {
+              if (state === 'lost') pause('Tracking lost. Find your frame, then resume.');
+              return null;
+            }
           }
           const current = { ...input.current };
           input.current.action = false;
@@ -347,7 +352,7 @@ function GameShell({ definition: g }: { definition: GameDefinition }) {
           if (
             inputMode === 'camera' &&
             phaseRef.current === 'running' &&
-            (!input.current.tracked || now - lastReceived.current > 750)
+            trackingState(input.current, now, lastReceived.current, lastTracked.current) === 'lost'
           )
             pause('Tracking lost. Find your frame, then resume.');
           if (instance.snapshot.over && !saved.current) {

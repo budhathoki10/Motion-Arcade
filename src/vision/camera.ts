@@ -22,11 +22,13 @@ export class CameraManager {
       throw new Error(
         'Camera access requires HTTPS or localhost and a browser supporting getUserMedia.',
       );
+    // get the camera stream with the specified deviceId, or the default camera if no deviceId is provided
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
         width: { ideal: 640 },
         height: { ideal: 480 },
+        frameRate: { ideal: 60 },
         facingMode: 'user',
         ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
       },

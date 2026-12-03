@@ -24,6 +24,21 @@ const options: GameOptions = {
   random: () => 0.5,
 };
 describe('ten playable modules', () => {
+  it('counts a fast reach crossing an Air Box target once and clears the path after loss', () => {
+    const g = new AirBox(options);
+    g.spawn = 100;
+    g.targets = [{ x: 480, y: 300, ttl: 2, gold: false }];
+    g.last = { x: 0.2, y: 0.5 };
+    const input = { ...neutralInput(), point: { x: 0.8, y: 0.5 }, velocity: 2 };
+    g.update(1 / 60, input);
+    expect(g.snapshot.metrics.targets).toBe(1);
+    g.update(1 / 60, input);
+    expect(g.snapshot.metrics.targets).toBe(1);
+    g.targets = [{ x: 480, y: 300, ttl: 2, gold: false }];
+    g.resetInput();
+    g.update(1 / 60, { ...input, point: { x: 0.2, y: 0.5 } });
+    expect(g.snapshot.metrics.targets).toBe(1);
+  });
   it('does not score erased artwork or invent connections between separate drawing strokes', () => {
     const target = [
       { x: 100, y: 100 },

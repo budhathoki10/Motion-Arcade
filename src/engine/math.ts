@@ -48,6 +48,13 @@ export class Smoother {
     this.time = time;
     return this.update(p, 1 - Math.exp(-dt / tau));
   }
+  // Preserve small-motion stability while catching up quickly to deliberate swipes.
+  motion(p: Point, time: number, sensitivity = 1, restingTau = 0.045) {
+    const dt = this.time === null ? 0 : time - this.time;
+    const speed = this.value && dt > 0 ? distance(this.value, p) / dt : 0;
+    const tau = (restingTau + (0.008 - restingTau) * clamp((speed - 0.3) / 2.7)) / sensitivity;
+    return this.timed(p, time, tau);
+  }
   update(p: Point, alpha = 0.35) {
     this.value = this.value
       ? {
@@ -102,8 +109,8 @@ export function normalizedBox(
     height: clamp(box.height / height),
   };
 }
-export function inferenceInterval(cost: number, previous = 33) {
-  return clamp(previous * 0.7 + Math.max(33, cost * 1.15) * 0.3, 33, 150);
+export function inferenceInterval(cost: number, previous = 33, minimum = 33) {
+  return clamp(previous * 0.7 + Math.max(minimum, cost * 1.15) * 0.3, minimum, 150);
 }
 export class Hysteresis {
   active = false;

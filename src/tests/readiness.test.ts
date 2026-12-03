@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { neutralInput } from '../types';
-import { TrackingReadiness } from '../vision/readiness';
+import { TrackingReadiness, trackingState } from '../vision/readiness';
 
 describe('pre-game tracking verification', () => {
+  it('freezes brief tracking loss, recovers on a valid sample and pauses sustained or stale loss', () => {
+    const input = neutralInput();
+    expect(trackingState(input, 1100, 1100, 1000)).toBe('recovering');
+    expect(trackingState(input, 1201, 1200, 1000)).toBe('lost');
+    expect(trackingState({ ...input, tracked: true }, 1150, 1150, 1150)).toBe('ready');
+    expect(trackingState({ ...input, tracked: true }, 1801, 1000, 1000)).toBe('lost');
+  });
   it.each(['hand', 'face', 'pose', 'gesture'] as const)(
     '%s needs stable, fresh tracking',
     (model) => {

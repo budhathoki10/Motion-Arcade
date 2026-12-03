@@ -51,6 +51,44 @@ function hand(): Extract<VisionResult, { kind: 'hand' }> {
   };
 }
 describe('tracking audit regressions', () => {
+  it.each(['air-slice', 'air-sketch', 'finger-shot', 'gesture-battle'] as const)(
+    'follows sudden %s swipes and reversals without the fixed smoothing lag',
+    (game) => {
+      const a = new TrackingAdapter(game);
+      const fixed = new Smoother();
+      const f = hand();
+      a.adapt(f, 0);
+      fixed.timed({ x: 0.5, y: 0.4 }, 0);
+      f.result.landmarks[0][8] = point(0.1, 0.4);
+      const swipe = a.adapt(f, 1 / 60);
+      expect(swipe.tracked).toBe(true);
+      expect(swipe.point.x).toBeGreaterThan(0.84);
+      expect(swipe.point.x).toBeGreaterThan(fixed.timed({ x: 0.9, y: 0.4 }, 1 / 60).x);
+      f.result.landmarks[0][8] = point(0.9, 0.4);
+      expect(a.adapt(f, 2 / 60).point.x).toBeLessThan(0.21);
+      a.lost();
+      expect(a.adapt(f, 3 / 60).point.x).toBeCloseTo(0.1);
+    },
+  );
+  it.each(['face-fly', 'head-runner', 'blink-battle'] as const)(
+    '%s follows quick head movement without losing neutral action gates',
+    (game) => {
+      const a = new TrackingAdapter(game);
+      a.adapt(face(), 0);
+      const moved = a.adapt(face(0, 0, 0, 0.1), 1 / 60);
+      expect(moved.point.x).toBeGreaterThan(0.84);
+      expect(moved.action).toBe(false);
+      a.lost();
+      expect(a.adapt(face(0.9), 2 / 60).action).toBe(false);
+    },
+  );
+  it('keeps tiny motion filtered and allows faster inference only when affordable', () => {
+    const s = new Smoother();
+    s.motion({ x: 0.5, y: 0.5 }, 0);
+    expect(s.motion({ x: 0.501, y: 0.5 }, 1 / 60).x).toBeLessThan(0.5005);
+    expect(inferenceInterval(1, 16, 16)).toBe(16);
+    expect(inferenceInterval(60, 16, 16)).toBeGreaterThan(16);
+  });
   it('drops repeated or out-of-order samples rather than reactivating controls', () => {
     const a = new TrackingAdapter('face-fly');
     a.adapt(face(), 1);

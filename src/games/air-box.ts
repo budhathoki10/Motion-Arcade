@@ -1,5 +1,5 @@
 import { BaseGame, text, W, H } from '../engine/base';
-import { distance, progression } from '../engine/math';
+import { distance, progression, segmentCircle } from '../engine/math';
 import { normalizedWristVelocity } from '../vision/trackers';
 import { atlasSprite, shadow, vignette } from '../engine/rendering/SceneRenderer';
 import type { Input, Point } from '../types';
@@ -13,6 +13,10 @@ export default class AirBox extends BaseGame {
   lastRight: Point | null = null;
   hands: Point[] = [];
   impacts: { x: number; y: number; life: number; gold: boolean }[] = [];
+  resetInput() {
+    this.last = null;
+    this.lastRight = null;
+  }
   update(dt: number, input: Input) {
     if (!this.tick(dt)) return;
     this.spawn -= dt;
@@ -37,7 +41,11 @@ export default class AirBox extends BaseGame {
         const moving =
           (velocity ?? (old ? normalizedWristVelocity(old, p, dt, shoulder) : 0)) >
           (this.o.lowMovement ? 0.15 : 0.45);
-        return distance({ x: p.x * W, y: p.y * H }, t) < 48 && (input.down || moving);
+        const point = { x: p.x * W, y: p.y * H };
+        const crosses = old
+          ? segmentCircle({ x: old.x * W, y: old.y * H }, point, t, 48)
+          : distance(point, t) < 48;
+        return crosses && (input.down || moving);
       });
       if (hit && t.ttl > 0) {
         this.streak++;

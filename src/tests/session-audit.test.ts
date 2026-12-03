@@ -43,8 +43,8 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
-async function setup() {
-  const s = new VisionSession(games[8], 1),
+async function setup(game = games[8]) {
+  const s = new VisionSession(game, 1),
     video = document.createElement('video');
   Object.defineProperties(video, {
     readyState: { value: 4 },
@@ -53,10 +53,25 @@ async function setup() {
   });
   const input = vi.fn(),
     error = vi.fn();
-  await s.start(games[8], video, '', input, vi.fn(), error);
+  await s.start(game, video, '', input, vi.fn(), error);
   return { s, video, input, error };
 }
 describe('inference scheduling and cleanup', () => {
+  it.each(games)(
+    '$id samples fresh frames at 60 Hz when inference is fast, without duplicates',
+    async (game) => {
+      const { s, video } = await setup(game);
+      callback(100);
+      await Promise.resolve();
+      video.currentTime = 1 / 60;
+      callback(100 + 1000 / 60);
+      await Promise.resolve();
+      expect(mocks.infer).toHaveBeenCalledTimes(2);
+      callback(150);
+      expect(mocks.infer).toHaveBeenCalledTimes(2);
+      s.stop();
+    },
+  );
   it('processes each video frame once with monotonic timestamps', async () => {
     const { s, video, input } = await setup();
     callback(100);

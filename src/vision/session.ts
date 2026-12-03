@@ -13,7 +13,7 @@ export class VisionSession {
   stopped = false;
   lastVideoTime = -1;
   lastInference = 0;
-  interval = 33;
+  interval = 16;
   busy = false;
   constructor(game: GameDefinition, sensitivity: number, nod = false) {
     this.adapter = new TrackingAdapter(game.id, sensitivity, nod);
@@ -68,7 +68,7 @@ export class VisionSession {
                   height: video.videoHeight || 480,
                 }),
               );
-            this.interval = inferenceInterval(performance.now() - began, this.interval);
+            this.interval = inferenceInterval(performance.now() - began, this.interval, 16);
           }
         } catch (e) {
           if (!this.stopped) {

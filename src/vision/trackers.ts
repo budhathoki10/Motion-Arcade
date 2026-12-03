@@ -93,7 +93,7 @@ export class TrackingAdapter {
       input.tracked = true;
       input.confidence = 1;
       input.landmarks = p.map((landmark) => mapPoint(landmark));
-      input.point = this.smoother.timed(mapPoint(p[8]), time, 0.045 / this.sensitivity);
+      input.point = this.smoother.motion(mapPoint(p[8]), time, this.sensitivity);
       const aspect = dimensions.width / dimensions.height;
       const metric = (p: Point) => ({ x: p.x * aspect, y: p.y });
       const palm = distance(metric(p[0]), metric(p[9]));
@@ -122,7 +122,7 @@ export class TrackingAdapter {
         .map((i) => mapPoint(p[i]));
       this.samples.push({ point: this.lastPoint, jaw, blink });
       this.samples = this.samples.slice(-12);
-      input.point = this.smoother.timed(this.lastPoint, time, 0.055 / this.sensitivity);
+      input.point = this.smoother.motion(this.lastPoint, time, this.sensitivity, 0.055);
       const jawEnter = clamp(this.calibration.jaw + 0.24 / this.sensitivity, 0.15, 0.85),
         blinkEnter = clamp(this.calibration.blink + 0.55 / this.sensitivity, 0.4, 0.9);
       const mouth = this.mouth.update(jaw, time, jawEnter, jawEnter * 0.62);
@@ -158,8 +158,8 @@ export class TrackingAdapter {
       input.bodyScale = distance(p[11], p[12]);
       input.tracked = true;
       input.confidence = Math.min(...[11, 12, 13, 14, 15, 16].map((i) => p[i].visibility ?? 0));
-      input.point = this.smoother.timed(mapPoint(p[15]), time);
-      input.secondary = this.rightSmoother.timed(mapPoint(p[16]), time);
+      input.point = this.smoother.motion(mapPoint(p[15]), time, this.sensitivity);
+      input.secondary = this.rightSmoother.motion(mapPoint(p[16]), time, this.sensitivity);
       if (dt > 0 && this.previousWrist && this.previousRight) {
         input.velocity = normalizedWristVelocity(
           this.previousWrist,

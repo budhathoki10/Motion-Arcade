@@ -49,3 +49,9 @@ ObjectHunt uses a safe subset of the model's embedded COCO-derived `labels.txt`:
 # SEO verification and optional performance instrumentation
 
 `@axe-core/playwright` (MPL-2.0), Lighthouse (Apache-2.0) and their development dependencies are used only for local/CI checks, not shipped to players. `web-vitals` (Apache-2.0) is lazy-loaded only when local performance events are enabled. It does not transmit data in this application. Responsive thumbnails and game-specific social images derive from the existing project gameplay captures; their source and usage remain documented in ASSET_LICENSES.md.
+
+## @kushal_b/devnotify 1.0.0
+
+MIT licensed. Server-only Discord notification SDK; no runtime dependencies. See node_modules/@kushal_b/devnotify/LICENSE.
+
+The 96px PNG favicon and 48px ICO fallback are generated from Kinecade's original SVG mark with Sharp. No third-party artwork was added.

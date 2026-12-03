@@ -18,6 +18,11 @@ const root = document.getElementById('root')!;
 if (root.hasChildNodes()) hydrateRoot(root, element);
 else createRoot(root).render(element);
 
+// No credentials or IP lookup in the browser; notification failures never block play.
+if (import.meta.env.PROD) {
+  void fetch('/api/visit', { method: 'POST', credentials: 'omit' }).catch(() => {});
+}
+
 if (import.meta.env.VITE_SEO_CONFIG.measureVitals) {
   void import('./seo/monitoring').then(({ observeVitals }) => observeVitals());
 }

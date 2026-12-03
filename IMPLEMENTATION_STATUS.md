@@ -148,3 +148,32 @@ The implementation has no backend, accounts, multiplayer, global competitive lea
 - Brief missing tracking freezes game updates for up to 200 ms from the last tracked sample and recovers automatically. Sustained loss or stale inference still pauses; missing input clears action and stroke history. Air Box now checks swept wrist paths so a quick reach cannot skip an intervening target, and resets those paths on loss.
 - Passed 139 unit tests, typecheck, lint, formatting, production build and SEO checks. Browser suite: 53/55 passed initially; the two failures (restart calibration and mobile Air Box countdown tracking freshness) both passed on an unchanged-source rerun. The initial run overlapped formatting/HMR activity; no retries were hidden. The new brief-loss recovery test passed.
 - Remaining manual verification: compare sudden hand/body movement on physical webcams and slower devices. Synthetic tracking and official model fixtures are not physical-webcam verification. These changes reduce application delay and recovery interruptions; they do not guarantee model detection in blurred or occluded frames. No model assets, confidence thresholds or dependencies changed.
+
+## Discord visitor notifications (2026-12-03)
+
+- Added pinned @kushal_b/devnotify 1.0.0 in a server-only Vercel endpoint. Browser sends a same-origin POST on production page loads; webcam processing is unchanged.
+- Requires server environment variables documented in .env.example and README. Redis atomically suppresses repeat IPs across instances using HMAC keys. Discord receives the raw IP; privacy copy discloses this.
+- Passed typecheck, lint, 119 unit tests, 3 notification tests (real SDK with mocked network), and production build. Desktop/mobile screenshots reviewed. No physical webcam claim.
+- Deployment, real Redis persistence, trusted Vercel IP headers, live Discord delivery, firewall limits and secret configuration still require production verification. Delivery is best effort; a process crash after claiming an IP can suppress that alert, and network retries can duplicate messages.
+- Full browser suite: 54/54 passed (5.4 minutes), including synthetic-camera gameplay, mobile layouts and fixture-based MediaPipe inference. These are not physical-webcam tests.
+
+## Google Search favicon compatibility (2026-12-03)
+
+- Live homepage inspection found an SVG primary favicon, an accessible Apple PNG icon, and a 404 at /favicon.ico. Robots permitted crawling. This is a compatibility/discovery improvement, not proof of the reason Google selected its default globe.
+- Generated a 96x96 PNG search favicon and a conventional ICO containing a 48x48 PNG from the existing original mark. The HTML declares stable /favicon.png and /favicon.ico URLs. The SEO gate checks raster declarations on all 21 generated routes, PNG dimensions, ICO header and embedded image dimensions.
+- Passed typecheck, lint, 139 unit tests, production build and SEO gate. Generated favicon inspected visually. This fix is local and has not been published. After deployment, verify both URLs return image responses and request homepage indexing through Search Console. Google controls recrawl timing and favicon display.
+- Browser regression suite: 55/55 passed in one run (5.7 minutes). Desktop/mobile screenshots reviewed; this is not physical-webcam verification.
+
+## Visitor notification PR verification (2026-12-03)
+
+- Corrected IP extraction to Vercel's documented, platform-overwritten x-forwarded-for header. Added notification tests to CI and included the server API in formatting commands. No credentials are included in .env.example.
+- Live Redis and Discord delivery still require configured Vercel environment variables and a fresh-IP visit. The README explains preview-origin configuration and why a 204 response alone does not prove delivery.
+
+## CI tracking-test correction (2026-12-03)
+
+- Investigated failed GitHub push run 47140380237: 53 browser tests passed; brief-loss timing and real-model startup failed, including their retries. The separate PR run was still executing. Identical verify names from duplicate push/PR workflows obscured the older failure in summary reads.
+- Brief-loss E2E coverage now installs Playwright's clock before app initialization, pauses it after startup, and advances exact 100/300 ms intervals. Slow CI rendering cannot stretch the intended short loss into sustained loss.
+- The real MediaPipe fixture test now accepts the app's legitimate cold-model countdown safety pause, observes recovery into running, and waits for actual tracked/untracked status instead of fixed sleeps. Camera cleanup and refusal to resume without tracking remain asserted. No production safety thresholds were weakened.
+- CI runs on pull requests and pushes to main; superseded runs on the same ref are cancelled. This removes redundant feature-push runs without skipping PR or production-branch verification.
+- Downloaded CI snapshots confirmed the real-model test was still displaying countdown 2/1 when its old 8-second assertion expired. The revised test allows up to 45 seconds for that transition on software-rendered runners; this does not extend gameplay tracking freshness. Downloaded browser-report bundles under artifacts are excluded from source linting.
+- Local correction validation passed: both formerly failing E2E cases repeated twice (4/4), plus the earlier clock test 3/3 and model lifecycle 2/2. Typecheck, lint, formatting, 139 unit tests and 3 notification integration tests passed. Remote full-pipeline verification remains required before merge.

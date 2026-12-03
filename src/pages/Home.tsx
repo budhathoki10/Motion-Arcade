@@ -147,8 +147,8 @@ export default function Home() {
         <div>
           <h2>Your camera. Your space.</h2>
           <p>
-            Video never leaves your device. No recording, facial identification, or tracking
-            scripts.
+            Video never leaves your device. No recording or facial identification. See the privacy
+            details for optional visitor notifications.
           </p>
           <Link to="/privacy" className="text-link">
             Read the privacy details <ArrowRight size={16} />

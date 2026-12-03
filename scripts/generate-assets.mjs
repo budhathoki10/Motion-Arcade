@@ -3,6 +3,19 @@ import { mkdir, writeFile, readdir } from 'node:fs/promises';
 await mkdir('public/icons', { recursive: true });
 const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#101211"/><path d="M144 96v320M376 96 144 280m104-80 136 216" fill="none" stroke="#d5f36b" stroke-width="40" stroke-linejoin="miter"/></svg>`;
 await writeFile('public/favicon.svg', mark);
+// Raster search favicon plus a conventional ICO fallback, both using the same mark.
+await sharp(Buffer.from(mark)).resize(96, 96).png().toFile('public/favicon.png');
+const faviconPng = await sharp(Buffer.from(mark)).resize(48, 48).png().toBuffer();
+const icoHeader = Buffer.alloc(22);
+icoHeader.writeUInt16LE(1, 2); // ICO image type
+icoHeader.writeUInt16LE(1, 4); // One image
+icoHeader[6] = 48;
+icoHeader[7] = 48;
+icoHeader.writeUInt16LE(1, 10);
+icoHeader.writeUInt16LE(32, 12);
+icoHeader.writeUInt32LE(faviconPng.length, 14);
+icoHeader.writeUInt32LE(22, 18);
+await writeFile('public/favicon.ico', Buffer.concat([icoHeader, faviconPng]));
 for (const size of [180, 192, 512])
   await sharp(Buffer.from(mark)).resize(size, size).png().toFile(`public/icons/icon-${size}.png`);
 const social = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><rect width="1200" height="630" fill="#101211"/><path d="M75 24v72M129 24 75 66m24-19 32 49" fill="none" stroke="#d5f36b" stroke-width="8"/><text x="160" y="80" fill="#f3f3ed" font-size="36" font-family="sans-serif" font-weight="bold">KINECADE</text><text x="65" y="270" fill="#f3f3ed" font-size="82" font-family="sans-serif" font-weight="bold">Your body is</text><text x="65" y="365" fill="#f3f3ed" font-size="82" font-family="sans-serif" font-weight="bold">the controller.</text><path d="M65 430H1135" stroke="#46513d"/><text x="65" y="500" fill="#d5f36b" font-size="28" font-family="sans-serif">10 free desktop browser games. Your camera is the controller.</text><text x="65" y="550" fill="#abb3a8" font-size="24" font-family="sans-serif">Local computer vision. No account. No video uploads.</text><circle cx="970" cy="270" r="105" fill="#d5f36b"/><path d="m910 305 115-115m-75 0h75v75" fill="none" stroke="#1a2116" stroke-width="13"/></svg>`;

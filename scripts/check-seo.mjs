@@ -1,6 +1,7 @@
 import { readFile, writeFile, mkdir, access } from 'node:fs/promises';
 import { JSDOM } from 'jsdom';
 import { gzipSync } from 'node:zlib';
+import sharp from 'sharp';
 import { allRoutes, publicRoutes, buildSeoConfiguration as config } from '../.ssr/entry-server.js';
 
 const errors = [],
@@ -18,11 +19,22 @@ const exists = async (file) => {
   }
 };
 const origin = config.origin || 'https://audit.invalid';
+const favicon = await sharp('dist/favicon.png').metadata();
+check(favicon.width === 96 && favicon.height === 96, 'Search favicon must be 96x96');
+const ico = await readFile('dist/favicon.ico');
+check(ico.readUInt16LE(2) === 1 && ico.readUInt16LE(4) === 1, 'Invalid ICO fallback');
+const icoImage = await sharp(ico.subarray(ico.readUInt32LE(18))).metadata();
+check(icoImage.width === 48 && icoImage.height === 48, 'ICO fallback image must be 48x48');
 for (const route of allRoutes) {
   const file = route === '/' ? 'dist/index.html' : `dist${route}.html`;
   const html = await readFile(file, 'utf8');
   const dom = new JSDOM(html, { url: origin + route });
   const doc = dom.window.document;
+  check(
+    doc.querySelector('link[rel="icon"][type="image/png"][sizes="96x96"]')?.getAttribute('href') ===
+      '/favicon.png',
+    `${route}: missing raster search favicon`,
+  );
   const description = doc.querySelector('meta[name="description"]')?.content;
   const robots = doc.querySelector('meta[name="robots"]')?.content;
   const canonical = doc.querySelector('link[rel="canonical"]')?.href;

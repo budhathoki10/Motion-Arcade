@@ -202,7 +202,7 @@ export function Privacy() {
       <PageTitle
         eyebrow="PRIVACY BY DESIGN"
         title="Your video stays with you."
-        description="This policy describes the actual client-only Kinecade implementation."
+        description="Camera processing runs locally. Optional visitor notifications run on the server."
       />
       <div className="prose">
         <h2>Camera processing</h2>
@@ -222,7 +222,11 @@ export function Privacy() {
         <h2>Network activity</h2>
         <p>
           The app requests its JavaScript, fonts, WebAssembly, and pretrained models from the same
-          hosting origin. It has no analytics, advertising, backend, or paid AI API. Your hosting
+          hosting origin. When configured, a server endpoint sends the first visit from each IP
+          address to the site owner through Discord. An HMAC hash of the IP is retained in a Redis
+          store to suppress repeat alerts; the raw IP is included in the Discord notification.
+          Shared IPs count as one visitor, and changing IPs can produce another alert. Camera frames
+          and landmarks are never included. There is no advertising or paid AI API. Your hosting
           provider may keep ordinary request logs such as IP addresses and asset URLs under its own
           policies. The development model download script fetches official assets from
           storage.googleapis.com. That script runs before hosting, not on players' camera frames.

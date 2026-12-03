@@ -60,7 +60,7 @@ test('model network failure stops camera tracks and exposes retry', async ({ bro
 test('real camera pipeline calibrates, pauses on tracking loss, recovers and releases tracks on exit', async ({
   page,
 }) => {
-  test.setTimeout(90000);
+  test.setTimeout(120000);
   await page.addInitScript(() => {
     const state = window as unknown as { blank: boolean; stopped: number };
     state.blank = false;
@@ -102,14 +102,31 @@ test('real camera pipeline calibrates, pauses on tracking loss, recovers and rel
   const calibrate = page.getByRole('button', { name: 'Calibrate neutral position' });
   await expect(calibrate).toBeEnabled({ timeout: 45000 });
   await calibrate.click();
+  // Software rendering can delay countdown timers or safely pause a cold model.
+  // If it starts running, pause in that DOM commit rather than racing the runner.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const pause = [...document.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('Pause game'),
+      );
+      const resume = [...document.querySelectorAll('button')].find((b) =>
+        b.textContent?.includes('Resume game'),
+      );
+      if (pause || resume) {
+        observer.disconnect();
+        pause?.click();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await page.getByRole('button', { name: 'Start game', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible({ timeout: 8000 });
-  // Pause first to exercise camera updates independently of gameplay.
-  await page.getByRole('button', { name: 'Pause game' }).click();
+  await expect(page.getByRole('button', { name: 'Resume game' })).toBeVisible({ timeout: 45000 });
   await page.evaluate(() => {
     (window as unknown as { blank: boolean }).blank = true;
   });
-  await page.waitForTimeout(1700);
+  await expect(page.locator('.game-status')).not.toContainText('Tracking active', {
+    timeout: 15000,
+  });
   await page.getByRole('button', { name: 'Resume game' }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Bring the required landmarks' }),
@@ -117,11 +134,31 @@ test('real camera pipeline calibrates, pauses on tracking loss, recovers and rel
   await page.evaluate(() => {
     (window as unknown as { blank: boolean }).blank = false;
   });
-  await page.waitForTimeout(2000);
+  await expect(page.locator('.game-status')).toContainText('Tracking active', { timeout: 15000 });
+  await page.evaluate(() => {
+    const state = window as unknown as { resumedRunning: boolean };
+    state.resumedRunning = false;
+    const observer = new MutationObserver(() => {
+      if (
+        [...document.querySelectorAll('button')].some((b) => b.textContent?.includes('Pause game'))
+      ) {
+        state.resumedRunning = true;
+        observer.disconnect();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await page.getByRole('button', { name: 'Resume game' }).click();
-  await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { resumedRunning: boolean }).resumedRunning),
+    )
+    .toBe(true);
   await page.evaluate(() => {
     (window as unknown as { blank: boolean }).blank = true;
+  });
+  await expect(page.locator('.game-status')).not.toContainText('Tracking active', {
+    timeout: 15000,
   });
   await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible({
     timeout: 5000,

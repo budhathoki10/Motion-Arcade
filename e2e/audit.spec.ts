@@ -14,31 +14,34 @@ const fallback = [
 test('brief missing tracking freezes input then recovers automatically; sustained loss pauses', async ({
   page,
 }) => {
+  await page.clock.install();
   await page.goto('/play/air-slice');
   await installSyntheticCamera(page);
   await startCamera(page);
-  const during = await page.evaluate(async () => {
-    const state = window as unknown as { __trackingTestMissing: boolean };
-    state.__trackingTestMissing = true;
-    await new Promise((resolve) => setTimeout(resolve, 100));
-    const running = [...document.querySelectorAll('button')].some((b) =>
-      b.textContent?.includes('Pause game'),
-    );
-    state.__trackingTestMissing = false;
-    return running;
+  // Control application time: runner/GPU stalls must not turn 100 ms into sustained loss.
+  await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 100));
+  await page.evaluate(() => {
+    (window as unknown as { __trackingTestMissing: boolean }).__trackingTestMissing = true;
   });
-  expect(during).toBe(true);
-  await page.waitForTimeout(300);
+  await page.clock.runFor(100);
+  await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible();
+  await page.evaluate(() => {
+    (window as unknown as { __trackingTestMissing: boolean }).__trackingTestMissing = false;
+  });
+  await page.clock.runFor(300);
   await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible();
   await page.evaluate(() => {
     (window as unknown as { __trackingTestMissing: boolean }).__trackingTestMissing = true;
   });
+  await page.clock.runFor(300);
   await expect(page.getByRole('heading', { name: 'Take a breath.' })).toBeVisible();
   await page.evaluate(() => {
     (window as unknown as { __trackingTestMissing: boolean }).__trackingTestMissing = false;
   });
+  await page.clock.runFor(200);
   await expect(page.locator('.game-status')).toContainText('Tracking active');
   await page.getByRole('button', { name: 'Resume game' }).click();
+  await page.clock.runFor(32);
   await expect(page.getByRole('button', { name: 'Pause game' })).toBeVisible();
 });
 for (const id of fallback)

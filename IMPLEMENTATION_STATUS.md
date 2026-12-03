@@ -168,3 +168,12 @@ The implementation has no backend, accounts, multiplayer, global competitive lea
 
 - Corrected IP extraction to Vercel's documented, platform-overwritten x-forwarded-for header. Added notification tests to CI and included the server API in formatting commands. No credentials are included in .env.example.
 - Live Redis and Discord delivery still require configured Vercel environment variables and a fresh-IP visit. The README explains preview-origin configuration and why a 204 response alone does not prove delivery.
+
+## CI tracking-test correction (2026-12-03)
+
+- Investigated failed GitHub push run 47140380237: 53 browser tests passed; brief-loss timing and real-model startup failed, including their retries. The separate PR run was still executing. Identical verify names from duplicate push/PR workflows obscured the older failure in summary reads.
+- Brief-loss E2E coverage now installs Playwright's clock before app initialization, pauses it after startup, and advances exact 100/300 ms intervals. Slow CI rendering cannot stretch the intended short loss into sustained loss.
+- The real MediaPipe fixture test now accepts the app's legitimate cold-model countdown safety pause, observes recovery into running, and waits for actual tracked/untracked status instead of fixed sleeps. Camera cleanup and refusal to resume without tracking remain asserted. No production safety thresholds were weakened.
+- CI runs on pull requests and pushes to main; superseded runs on the same ref are cancelled. This removes redundant feature-push runs without skipping PR or production-branch verification.
+- Downloaded CI snapshots confirmed the real-model test was still displaying countdown 2/1 when its old 8-second assertion expired. The revised test allows up to 45 seconds for that transition on software-rendered runners; this does not extend gameplay tracking freshness. Downloaded browser-report bundles under artifacts are excluded from source linting.
+- Local correction validation passed: both formerly failing E2E cases repeated twice (4/4), plus the earlier clock test 3/3 and model lifecycle 2/2. Typecheck, lint, formatting, 139 unit tests and 3 notification integration tests passed. Remote full-pipeline verification remains required before merge.
